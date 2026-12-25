@@ -1,0 +1,2753 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#091737">
+  <title>Gift Catcher</title>
+  <style>
+:root {
+  color-scheme: dark;
+  font-family: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', system-ui, sans-serif;
+  font-synthesis: weight;
+  --s: min(1vh, 1.39vw);
+  --pad: clamp(12px, 3.4vmin, 38px);
+  --round: clamp(44px, 5.8vmin, 64px);
+  --ice: #f6fcff;
+}
+* {
+  box-sizing: border-box;
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+}
+html,
+body,
+#stage {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+  overscroll-behavior: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-text-size-adjust: 100%;
+}
+body {
+  background: #091737;
+  position: fixed;
+  inset: 0;
+  color: white;
+}
+@supports (height: 100dvh) {
+  body {
+    height: 100dvh;
+  }
+}
+#stage {
+  position: relative;
+  isolation: isolate;
+}
+#land,
+#world {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+canvas,
+svg {
+  display: block;
+  pointer-events: none;
+}
+svg {
+  fill: currentColor;
+  width: 1em;
+  height: 1em;
+  flex: none;
+}
+.symbols {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+p,
+h1,
+h2 {
+  margin: 0;
+}
+button {
+  appearance: none;
+  font: inherit;
+  border: none;
+  padding: 0;
+  background: none;
+  cursor: pointer;
+  color: inherit;
+  transition:
+    transform 0.15s,
+    filter 0.15s;
+}
+button:focus-visible {
+  outline: 3px solid #fff996;
+  outline-offset: 6px;
+}
+button:active {
+  transform: translateY(3px) scale(0.97);
+}
+[hidden] {
+  display: none !important;
+}
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+  overflow: hidden;
+}
+header {
+  pointer-events: none;
+  position: absolute;
+  z-index: 2;
+  display: flex;
+  top: max(var(--pad), env(safe-area-inset-top));
+  left: max(var(--pad), env(safe-area-inset-left));
+  right: max(var(--pad), env(safe-area-inset-right));
+  align-items: center;
+  justify-content: space-between;
+}
+.best,
+.round {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: var(--round);
+  border-radius: 100vw;
+  box-shadow:
+    0 3px 5px #030e3344,
+    inset 0 2px 3px #a0e7ff19,
+    inset 0 -3px 5px #00183b42;
+  border: 1.6px solid #a6d5ff75;
+  background: linear-gradient(165deg, #1e4275ec, #112752ed);
+  color: var(--ice);
+  text-shadow: 0 2px 1px #092048;
+}
+.best {
+  padding: 0 0.82em 0 0.46em;
+  gap: 0.43em;
+  font-size: calc(var(--round) * 0.36);
+  font-weight: 700;
+}
+.best svg {
+  font-size: 1.7em;
+  filter: drop-shadow(0 2px 1px #111c39);
+}
+.best b {
+  margin: 0 0.07em;
+  font:
+    800 1.38em/1 'Avenir Next',
+    system-ui,
+    sans-serif;
+  color: #ffdb67;
+}
+nav {
+  display: flex;
+  gap: calc(var(--round) * 0.23);
+}
+.round {
+  width: var(--round);
+  pointer-events: auto;
+  position: relative;
+  font-size: calc(var(--round) * 0.52);
+}
+.round svg {
+  filter: drop-shadow(0 2px 1px #0e1934);
+}
+[aria-pressed='false'] {
+  color: #b3c6dc;
+}
+[aria-pressed='false']::after {
+  content: '';
+  position: absolute;
+  width: 65%;
+  height: 3px;
+  border-radius: 2px;
+  background: #ffe2d4;
+  transform: rotate(45deg);
+  box-shadow: 0 0 0 2px #153460;
+}
+#home {
+  position: absolute;
+  top: 40.8%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  white-space: nowrap;
+  pointer-events: none;
+}
+#logo {
+  width: calc(68 * var(--s));
+  height: calc(29 * var(--s));
+}
+.slogan {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.65em;
+  font-weight: 800;
+  font-size: clamp(16px, calc(2.8 * var(--s)), 34px);
+  text-shadow:
+    0 2px 1px #15336c,
+    0 3px 10px #081f53;
+  line-height: 1.5;
+  letter-spacing: 0.09em;
+  color: #fff9e9;
+  margin: calc(0.7 * var(--s)) 0 calc(3.6 * var(--s));
+}
+.slogan i {
+  width: 2em;
+  height: 2px;
+  position: relative;
+  background: linear-gradient(90deg, transparent, #ffd270);
+}
+.slogan i:last-child {
+  transform: rotate(180deg);
+  margin-left: -0.65em;
+}
+.slogan i::after {
+  content: '';
+  position: absolute;
+  width: 0.38em;
+  height: 0.38em;
+  right: 0;
+  top: 50%;
+  background: #ffe388;
+  transform: translateY(-50%) rotate(45deg);
+  box-shadow: 0 0 0.4em #ffba59;
+}
+.go {
+  --lip: 0.19em;
+  pointer-events: auto;
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 0.38em;
+  font-size: clamp(23px, calc(3.65 * var(--s)), 46px);
+  line-height: 1;
+  width: 9.6em;
+  height: 2.55em;
+  font-weight: 900;
+  letter-spacing: 0.075em;
+  border: 0.11em solid #ffe598;
+  border-radius: 5em;
+  background: linear-gradient(#ff7660 0%, #ff453a 25%, #f52930 64%, #dc1227 100%);
+  box-shadow:
+    0 var(--lip) 0 #ae1926,
+    0 0.24em 0.01em #ffc453,
+    0 0.36em 0.08em #31133e72,
+    0 0.46em 0.65em #061b524d,
+    inset 0 0.08em 0.06em #fff19c75,
+    inset 0 -0.13em 0.16em #bc082155;
+  text-shadow:
+    0 0.07em 0.01em #b81727,
+    0 0 0.06em #bf1c27;
+  color: #fffdf1;
+}
+.go::before {
+  content: '';
+  position: absolute;
+  inset: 0.14em;
+  border: 0.05em dashed #ffebaeac;
+  border-radius: inherit;
+}
+.go::after {
+  content: '';
+  position: absolute;
+  top: 0.32em;
+  left: 0.64em;
+  width: 0.43em;
+  height: 0.17em;
+  background: #fff1cebf;
+  border-radius: 100%;
+  transform: rotate(-28deg);
+}
+.go svg {
+  font-size: 0.88em;
+  filter: drop-shadow(0 0.07em #bb1427);
+}
+.hints {
+  margin-top: max(24px, calc(4.4 * var(--s)));
+  font-size: clamp(14px, calc(2.1 * var(--s)), 26px);
+  color: #f3fbff;
+  text-shadow: 0 2px 4px #06245d;
+  font-weight: 600;
+}
+.hints div {
+  align-items: center;
+}
+.hints .desktop {
+  display: flex;
+}
+.hints .touch {
+  display: none;
+}
+.hints svg {
+  width: 1.34em;
+  height: 1.42em;
+  margin-right: 0.34em;
+  filter: drop-shadow(0 2px 3px #16366d);
+}
+.hints span {
+  margin: 0 0.35em;
+}
+.hints em {
+  margin: 0 0.22em 0 0.48em;
+  font-style: normal;
+  opacity: 0.78;
+}
+kbd {
+  margin-left: 0.26em;
+  border: 1.4px solid #d8f6ffde;
+  border-radius: 0.32em;
+  background: #12377595;
+  box-shadow: 0 2px 0 #bbddffb3;
+  font:
+    bold 0.92em/1 Arial,
+    sans-serif;
+  display: grid;
+  place-items: center;
+  width: 1.64em;
+  height: 1.54em;
+}
+kbd:nth-last-child(-n + 2) {
+  font-size: 1.1em;
+  width: 1.42em;
+  height: 1.3em;
+}
+[data-state='playing'] #world,
+[data-state='paused'] #world {
+  background: linear-gradient(
+    #05102e9e,
+    #07173726 15%,
+    transparent 40%,
+    #0a204812 56%,
+    #0a204849 81%,
+    #13285833 92%,
+    transparent 99%
+  );
+}
+#hud {
+  position: absolute;
+  top: max(calc(0.75 * var(--pad)), env(safe-area-inset-top));
+  left: 50%;
+  transform: translateX(-50%);
+  pointer-events: none;
+  display: grid;
+  justify-items: center;
+  gap: 3px;
+}
+#hearts {
+  display: flex;
+  gap: 0.12em;
+  font-size: clamp(24px, 4.4vmin, 50px);
+  filter: drop-shadow(0 3px 2px #071e44);
+}
+#hearts svg {
+  transition:
+    opacity 0.2s,
+    filter 0.2s,
+    transform 0.2s;
+}
+#hearts .lost {
+  opacity: 0.36;
+  filter: grayscale(1);
+  transform: scale(0.85);
+}
+.points {
+  font:
+    900 clamp(38px, 7.2vmin, 80px)/1.14 'Avenir Next',
+    system-ui,
+    sans-serif;
+  text-shadow:
+    0 0.06em #1b4380,
+    0 0.09em 0.18em #071938;
+  -webkit-text-stroke: 0.12em #122c56;
+  paint-order: stroke fill;
+}
+#veil {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  z-index: 3;
+  background: radial-gradient(ellipse, #0e2b5b4a, #040f2cc2);
+  backdrop-filter: blur(4px);
+}
+#card {
+  position: relative;
+  width: min(22em, 92vw);
+  border-radius: 2em;
+  text-align: center;
+  background: linear-gradient(#fffdf2, #fff1cf);
+  color: #253c60;
+  border: 0.22em solid #ffca61;
+  box-shadow:
+    inset 0 0 0 0.28em #fff,
+    0 0.45em #cc5d42,
+    0 1.4em 4em #050e3da6;
+  padding: 2.45em 1em 1em;
+  margin-top: 2em;
+  animation: rise 0.28s ease-out;
+  font-size: clamp(13px, min(2.45vh, 4.2vw), 22px);
+  font-weight: 700;
+}
+.topper {
+  position: absolute;
+  left: 50%;
+  top: -3.36em;
+  transform: translateX(-50%) rotate(-9deg);
+}
+#badge {
+  width: 5.8em;
+  height: 5.8em;
+}
+h2 {
+  color: #cf2030;
+  font-size: 2em;
+  letter-spacing: 0.045em;
+  font-weight: 900;
+  text-shadow: 0 0.07em #ffd692;
+}
+#card p {
+  line-height: 1.6;
+  margin: 0.45em 0;
+}
+.legend {
+  display: flex;
+  margin: 1em auto;
+  justify-content: space-evenly;
+  gap: 0.3em;
+  font-size: 0.81em;
+}
+.legend div {
+  width: 24%;
+  display: grid;
+  justify-items: center;
+  gap: 0.3em;
+}
+.legend canvas {
+  width: 4.2em;
+  height: 4.2em;
+}
+.legend b {
+  display: flex;
+  align-items: center;
+  gap: 0.1em;
+  color: #c42b37;
+  font:
+    900 1.35em/1.1 system-ui,
+    sans-serif;
+}
+.note {
+  font-size: 0.81em;
+  color: #495775;
+}
+#result {
+  font:
+    900 4em/1 'Avenir Next',
+    system-ui,
+    sans-serif;
+  color: #162f59;
+}
+#record {
+  display: inline-block;
+  margin: 0.5em 0 0.18em;
+  background: #ffce50;
+  color: #a52922;
+  border-radius: 2em;
+  padding: 0.2em 0.6em 0.2em 1em;
+  transform: rotate(-4deg);
+}
+.final-best {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.32em;
+}
+.final-best svg {
+  font-size: 1.4em;
+}
+#card .go {
+  margin: 1.05em auto 0.8em;
+  font-size: 1.23em;
+  width: 11em;
+}
+.link {
+  font-weight: 700;
+  padding: 0.45em 1.45em;
+  font-size: 0.92em;
+  color: #566981;
+}
+@keyframes rise {
+  from {
+    transform: translateY(18px) scale(0.93);
+    opacity: 0;
+  }
+}
+@media (hover: hover) {
+  button:hover:not(:active) {
+    transform: translateY(-2px);
+    filter: brightness(1.12);
+  }
+  .link:hover {
+    color: #cc2433;
+  }
+}
+@media (pointer: coarse), (max-width: 540px) {
+  .hints .desktop {
+    display: none;
+  }
+  .hints .touch {
+    display: flex;
+  }
+}
+@media (max-aspect-ratio: 1/1) {
+  :root {
+    --s: min(1vh, 1.05vw);
+  }
+}
+@media (max-aspect-ratio: 81/100) {
+  :root {
+    --s: min(0.9vh, 1.16vw);
+  }
+  #home {
+    top: 43%;
+  }
+  .slogan i {
+    width: 1.22em;
+  }
+  .slogan {
+    margin: 0.7em 0 1.42em;
+    font-size: clamp(16px, 4.75vw, 30px);
+  }
+  .go {
+    font-size: clamp(21px, 6.1vw, 38px);
+  }
+  .hints {
+    font-size: clamp(14px, 4vw, 23px);
+    margin-top: 2.16em;
+  }
+}
+@media (min-aspect-ratio: 63/100) and (max-aspect-ratio: 81/100) {
+  :root {
+    --s: min(0.865vh, 1.14vw);
+  }
+  .slogan {
+    font-size: clamp(16px, 2.95vh, 30px);
+    margin: 0.53em 0 1.24em;
+  }
+  .go {
+    font-size: clamp(21px, 4.1vh, 38px);
+  }
+  .hints {
+    font-size: clamp(14px, 2.62vh, 22px);
+    margin-top: 1.95em;
+  }
+}
+@media (max-aspect-ratio: 63/100) {
+  :root {
+    --s: 1.31vw;
+  }
+}
+@media (max-width: 540px) {
+  :root {
+    --round: clamp(39px, 10.9vw, 48px);
+  }
+  .best {
+    font-size: calc(var(--round) * 0.33);
+  }
+  nav {
+    gap: 7px;
+  }
+  [data-state='playing'] .best span {
+    display: none;
+  }
+  [data-state='playing'] {
+    --round: clamp(32px, 10vw, 43px);
+  }
+  [data-state='playing'] nav {
+    gap: 4px;
+  }
+  #hud {
+    top: max(var(--pad), env(safe-area-inset-top));
+  }
+}
+@media (max-height: 535px) {
+  :root {
+    --round: 39px;
+    --pad: 10px;
+  }
+  #home {
+    top: 42%;
+  }
+  .slogan {
+    font-size: max(13px, calc(3.3 * var(--s)));
+    margin: 0.35em 0 0.75em;
+  }
+  .go {
+    font-size: clamp(16px, 4.5vh, 23px);
+  }
+  .hints {
+    font-size: clamp(12px, 3.2vh, 15px);
+    margin-top: 1.32em;
+  }
+  #card {
+    font-size: clamp(10px, 3.65vh, 17px);
+    padding: 0.85em 0.9em 0.6em;
+    margin: 0;
+    width: min(29em, 92vw);
+  }
+  #card .go {
+    margin: 0.68em auto 0.6em;
+  }
+  #card p {
+    margin: 0.22em 0;
+  }
+  .legend {
+    margin: 0.72em auto;
+  }
+  .legend canvas {
+    width: 3.4em;
+    height: 3.4em;
+  }
+  #result {
+    font-size: 3em;
+  }
+  .topper {
+    top: -0.95em;
+    left: 8%;
+  }
+  #badge {
+    width: 4.4em;
+    height: 4.4em;
+  }
+  #hud {
+    gap: 0;
+  }
+  .points {
+    font-size: 32px;
+  }
+  #hearts {
+    font-size: 22px;
+  }
+}
+@media (max-height: 319px) {
+  #home {
+    top: 39%;
+  }
+  .hints {
+    margin-top: 1.18em;
+  }
+  .go {
+    font-size: 15px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+/* 用系统自带的语言菜单，游戏过程中把顶栏空间留给爱心和分数。 */
+.language {
+  gap: 0.3em;
+  padding: 0 0.56em;
+  width: auto;
+  font-weight: 800;
+  font-size: calc(var(--round) * 0.355);
+}
+.language svg {
+  font-size: 1.28em;
+}
+.language::after {
+  content: '';
+  height: 0.32em;
+  width: 0.32em;
+  border: solid currentColor;
+  border-width: 0 0.13em 0.13em 0;
+  transform: translateY(-0.08em) rotate(45deg);
+  margin: 0 0.16em 0 0.1em;
+}
+.language:focus-within {
+  outline: 3px solid #fff996;
+  outline-offset: 4px;
+}
+.language select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  font-size: 16px;
+  cursor: pointer;
+}
+[data-state='playing'] .language,
+[data-state='paused'] .language,
+[data-state='over'] .language {
+  display: none;
+}
+:root:lang(en) {
+  font-family: 'Avenir Next', ui-rounded, system-ui, sans-serif;
+}
+:root:lang(ja) {
+  font-family: 'Hiragino Maru Gothic ProN', 'Hiragino Sans', 'Yu Gothic', Meiryo, system-ui, sans-serif;
+}
+.slogan:lang(en),
+.go:lang(en),
+h2:lang(en) {
+  letter-spacing: 0.01em;
+}
+.slogan:lang(en) i:last-child,
+.slogan:lang(ja) i:last-child {
+  margin-left: 0;
+}
+.slogan:lang(ja) {
+  letter-spacing: 0;
+  font-size: clamp(12px, calc(2.27 * var(--s)), 28px);
+}
+#card h2:lang(en),
+#card h2:lang(ja) {
+  font-size: 1.78em;
+  line-height: 1.28;
+}
+#record:lang(en) {
+  padding: 0.22em 0.85em;
+}
+.legend div {
+  grid-template-rows: auto 1fr auto;
+  align-items: center;
+  line-height: 1.24;
+}
+.legend div span:lang(ja) {
+  font-size: 0.91em;
+  white-space: nowrap;
+}
+.note {
+  text-wrap: balance;
+}
+#card .note {
+  line-height: 1.5;
+}
+@media (max-aspect-ratio: 81/100) {
+  .slogan:not(:lang(zh)) i {
+    display: none;
+  }
+  .slogan:lang(en) {
+    font-size: min(5vw, 3.3vh);
+  }
+  .slogan:lang(ja) {
+    font-size: min(3.87vw, 2.6vh);
+  }
+}
+@media (max-width: 540px) {
+  .language {
+    font-size: calc(var(--round) * 0.32);
+  }
+  .language::after {
+    display: none;
+  }
+  nav {
+    gap: 5px;
+  }
+  .best span {
+    display: none;
+  }
+}
+@media (max-height: 535px) {
+  #card .note {
+    font-size: 0.84em;
+  }
+  .slogan:lang(en) {
+    font-size: clamp(13px, 3.5vh, 18px);
+  }
+}
+@media (max-width: 500px) and (max-height: 535px) {
+  #card {
+    font-size: clamp(10px, min(4.25vw, 3.45vh), 16px);
+    padding-top: 1.6em;
+    margin-top: 1.35em;
+  }
+  .topper {
+    top: -2.65em;
+    left: 50%;
+  }
+}
+@media (max-height: 535px) {
+  [data-state='over'] #heading:not(:lang(zh)) {
+    font-size: 1.45em;
+  }
+}
+
+</style>
+</head>
+<body>
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-globe" viewBox="0 0 24 24">
+      <g fill="none" stroke="currentColor" stroke-width="1.85">
+        <circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4.2" ry="10"/><path d="M2 12h20"/>
+      </g>
+    </symbol>
+    <symbol id="i-music" viewBox="0 0 28 28"><path fill="currentColor" fill-rule="evenodd" d="M10 5.5Q10 4 11.6 3.7L23 1.9Q25 1.5 25 3.6V18q0 4.3-5.3 4.7c-5.4.4-6.1-6.4.2-7.4 1.1-.2 1.7-.1 2.2.1v-7L13 10v10.8q0 4-5.1 4.8c-6.2 1-6.8-6.7-.2-7.7q1.1-.2 2.3.1Z"/></symbol>
+    <symbol id="i-sound" viewBox="0 0 28 28">
+      <path fill="currentColor" d="M3 9.5h4l6-5.2Q15 3 15 5v18q0 2-2 .7l-6-5.2H3Q1.5 18.5 1.5 17v-6Q1.5 9.5 3 9.5"/>
+      <path d="M18.5 9q4.4 5 0 10m3.7-13.6q7.4 8.6 0 17.2" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+    </symbol>
+    <symbol id="i-help" viewBox="0 0 28 28"><path fill="none" d="M8 9c0-7 12-7.5 12-.4 0 4.8-6 4.6-6 8" stroke="currentColor" stroke-width="3.8" stroke-linecap="round"/><circle cx="14" cy="23" r="2.2" fill="currentColor"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 28 28"><rect x="5" y="4" width="6.5" height="20" rx="2"/><rect x="16.5" y="4" width="6.5" height="20" rx="2"/></symbol>
+    <symbol id="i-play" viewBox="0 0 28 28"><path d="M5 4Q5 1 8 2.5L24 12q3 2 0 4L8 25.5Q5 27 5 24Z"/></symbol>
+    <symbol id="i-replay" viewBox="0 0 28 28"><path d="M5 10a10.4 10.4 0 1 1-.4 7.8M4 3v8h8" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/></symbol>
+    <symbol id="i-mouse" viewBox="0 0 22 28"><g fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="1.5" width="16" height="25" rx="8"/><path d="M11 7v5" stroke-linecap="round"/></g></symbol>
+    <symbol id="i-hand" viewBox="0 0 32 32"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" d="M10 18V6a2.5 2.5 0 0 1 5 0v8-2a2.5 2.5 0 0 1 5 0v3-1a2.5 2.5 0 0 1 5 0v3a2.5 2.5 0 0 1 4 2q0 6-4 10H13L4 19q-1-5 3-3Z"/></symbol>
+    <symbol id="i-trophy" viewBox="0 0 40 40">
+      <defs><linearGradient id="gold" x2=".3" y2="1"><stop stop-color="#fffbb3"/><stop offset=".4" stop-color="#ffdc41"/><stop offset="1" stop-color="#ff942b"/></linearGradient></defs>
+      <g stroke="#ef9020" stroke-linejoin="round"><path d="M9 8H3q0 12 10 12m18-12h6q0 12-10 12" fill="none" stroke="#ffbb34" stroke-width="3.8"/>
+        <path d="M17.5 23h5q-1 8 5 9H12.5q6-1 5-9Z" fill="#ffb623"/>
+        <path d="M8 5h24q-1 21-12 21T8 5Z" fill="url(#gold)"/>
+        <rect x="9.5" y="31" width="21" height="5" rx="2.4" fill="url(#gold)"/></g>
+      <path d="M20 8l2.1 4.3 4.8.7-3.4 3.4.8 4.6-4.3-2.2-4.3 2.2.8-4.6-3.4-3.4 4.8-.7Z" fill="#fff7bf"/>
+      <path d="M8.5 5h23" stroke="#fffacb" stroke-linecap="round" stroke-width="3.5"/>
+    </symbol>
+    <symbol id="i-heart" viewBox="0 0 36 34">
+      <defs><linearGradient id="red" x2="0" y2="1"><stop stop-color="#ff7880"/><stop offset=".4" stop-color="#ff4055"/><stop offset="1" stop-color="#d60933"/></linearGradient></defs>
+      <path d="M18 31C-14 12 8-7 18 7c10-14 32 5 0 24Z" fill="url(#red)" stroke="#fff4d6" stroke-width="2.2"/>
+      <path d="M7 13Q7 8 12 8" stroke="#ffd8c0" stroke-linecap="round" stroke-width="3" fill="none"/>
+    </symbol>
+  </svg>
+
+  <main id="stage" data-state="home">
+    <canvas id="land" aria-hidden="true"></canvas>
+    <canvas id="world" data-label="board" aria-label="Gift Catcher play area"></canvas>
+    <header>
+      <div class="best"><svg aria-hidden="true"><use href="#i-trophy"/></svg><span data-text="best">Best</span><b id="best">0</b></div>
+      <nav data-label="controls" aria-label="Game controls">
+        <label class="round language">
+          <svg aria-hidden="true"><use href="#i-globe"/></svg>
+          <span id="langShort" aria-hidden="true">EN</span>
+          <select id="language" data-label="language" aria-label="Language">
+            <option value="en" lang="en">English</option>
+            <option value="ja" lang="ja">日本語</option>
+            <option value="zh-CN" lang="zh-CN">简体中文</option>
+          </select>
+        </label>
+        <button class="round" id="music" data-label="music" aria-label="Music" title="Music" aria-pressed="true"><svg><use href="#i-music"/></svg></button>
+        <button class="round" id="sound" data-label="sound" aria-label="Sound effects" title="Sound effects" aria-pressed="true"><svg><use href="#i-sound"/></svg></button>
+        <button class="round" id="more" data-label="help" aria-label="How to Play" title="How to Play"><svg><use href="#i-help"/></svg></button>
+      </nav>
+    </header>
+    <div id="hud" hidden>
+      <div id="hearts" role="img" aria-label="3 lives left">
+        <svg><use href="#i-heart"/></svg><svg><use href="#i-heart"/></svg><svg><use href="#i-heart"/></svg>
+      </div>
+      <div class="points"><span class="sr" data-text="score">Score</span><b id="score">0</b></div>
+    </div>
+
+    <section id="home">
+      <h1><span class="sr" data-text="title">Gift Catcher</span><canvas id="logo" aria-hidden="true"></canvas></h1>
+      <p class="slogan"><i></i><span data-text="tagline">Catch gifts, dodge coal!</span><i></i></p>
+      <button class="go" id="play"><svg aria-hidden="true"><use href="#i-play"/></svg><span data-text="play">Start Game</span></button>
+      <div class="hints">
+        <div class="desktop"><svg aria-hidden="true"><use href="#i-mouse"/></svg><span data-text="mouse">Move the mouse or use</span><kbd>A</kbd><kbd>D</kbd><em>/</em><kbd>←</kbd><kbd>→</kbd></div>
+        <div class="touch"><svg aria-hidden="true"><use href="#i-hand"/></svg><span data-text="touch">Drag left or right to move</span></div>
+      </div>
+    </section>
+
+    <div id="veil" hidden>
+      <section id="card" role="dialog" aria-modal="true" aria-labelledby="heading">
+        <div class="topper" aria-hidden="true"><canvas id="badge"></canvas></div>
+        <h2 id="heading"></h2>
+        <div id="rules" hidden>
+          <p data-text="guide"></p>
+          <div class="legend">
+            <div><canvas data-toy="box"></canvas><span data-text="gift"></span><b>+1</b></div>
+            <div><canvas data-toy="cane"></canvas><span data-text="cane"></span><b>+2</b></div>
+            <div><canvas data-toy="gold"></canvas><span data-text="gold"></span><b>+5</b></div>
+            <div><canvas data-toy="coal"></canvas><span data-text="coal"></span><b>−1 <svg data-label="heart" aria-label="life"><use href="#i-heart"/></svg></b></div>
+          </div>
+          <p class="note"><span data-text="grow"></span> <span data-text="lose"></span> <span data-text="end"></span></p>
+        </div>
+        <div id="summary" hidden>
+          <strong id="record" data-text="record" hidden></strong>
+          <p data-text="result"></p>
+          <div id="result">0</div>
+          <p class="final-best"><svg aria-hidden="true"><use href="#i-trophy"/></svg><span data-text="best">Best</span> <b id="resultBest">0</b></p>
+        </div>
+        <button id="action" class="go"><svg aria-hidden="true"><use href="#i-play"/></svg><span></span></button>
+        <button id="back" class="link" data-text="back"></button>
+      </section>
+    </div>
+    <div id="live" class="sr" role="status"></div>
+  </main>
+<script>
+// src/draw.js
+// 普通脚本共享一个命名空间，直接用 file:// 打开也能运行。
+window.Snow = (() => {
+  'use strict';
+  const tau = Math.PI * 2;
+  const clamp = (n, lo, hi) => Math.max(lo, Math.min(n, hi));
+  const mix = (a, b, t) => a + (b - a) * t;
+  const rand = (lo, hi) => mix(lo, hi, Math.random());
+  // 固定装饰物的种子，屏幕旋转后仍是同一个村庄。
+  function seed(n) {
+    return (lo = 0, hi = 1) => {
+      n = (Math.imul(1664525, n) + 1013904223) >>> 0;
+      return mix(lo, hi, n / 4294967296);
+    };
+  }
+  function fit(canvas, w, h, scale = Math.min(2, devicePixelRatio || 1)) {
+    canvas.width = Math.max(1, Math.round(w * scale));
+    canvas.height = Math.max(1, Math.round(h * scale));
+    const c = canvas.getContext('2d');
+    c.setTransform(canvas.width / w, 0, 0, canvas.height / h, 0, 0);
+    c.lineCap = c.lineJoin = 'round';
+    return c;
+  }
+  function paint(c, p, fill, stroke, width = 1) {
+    if (fill) {
+      c.fillStyle = fill;
+      c.fill(p);
+    }
+    if (stroke) {
+      c.strokeStyle = stroke;
+      c.lineWidth = width;
+      c.stroke(p);
+    }
+  }
+  const path = (c, d, ...args) => paint(c, new Path2D(d), ...args);
+  function oval(c, x, y, rx, ry, ...args) {
+    const p = new Path2D();
+    p.ellipse(x, y, rx, ry, 0, 0, tau);
+    paint(c, p, ...args);
+  }
+  function dot(c, x, y, r, ...args) {
+    oval(c, x, y, r, r, ...args);
+  }
+  function rect(c, x, y, w, h, r, ...args) {
+    const p = new Path2D();
+    if (p.roundRect) p.roundRect(x, y, w, h, r);
+    else {
+      r = Math.min(r, w / 2, h / 2);
+      p.moveTo(x + r, y);
+      p.arcTo(x + w, y, x + w, y + h, r);
+      p.arcTo(x + w, y + h, x, y + h, r);
+      p.arcTo(x, y + h, x, y, r);
+      p.arcTo(x, y, x + w, y, r);
+      p.closePath();
+    }
+    paint(c, p, ...args);
+  }
+  function stops(g, colors) {
+    colors.forEach((v, i) => g.addColorStop(i / (colors.length - 1), v));
+    return g;
+  }
+  const linear = (c, x, y, u, v, ...colors) => stops(c.createLinearGradient(x, y, u, v), colors);
+  const grad = (c, y, v, ...colors) => linear(c, 0, y, 0, v, ...colors);
+  const radial = (c, x, y, r, ...colors) => stops(c.createRadialGradient(x, y, 0, x, y, r), colors);
+  function glow(c, x, y, r, color) {
+    c.fillStyle = radial(c, x, y, r, color, color.slice(0, 7) + '00');
+    c.fillRect(x - r, y - r, r * 2, r * 2);
+  }
+  function place(c, x, y, s = 1, angle = 0) {
+    c.save();
+    c.translate(x, y);
+    if (angle) c.rotate(angle);
+    c.scale(s, s);
+  }
+  function star(c, x, y, r, color = '#fff6bd', edge, width) {
+    const p = new Path2D();
+    for (let i = 0; i < 10; i++) {
+      const a = (i * Math.PI) / 5,
+        l = i % 2 ? r * 0.51 : r;
+      p.lineTo(x + Math.sin(a) * l, y - Math.cos(a) * l);
+    }
+    p.closePath();
+    paint(c, p, color, edge, width);
+  }
+  const diamond = new Path2D('M0 -1Q.1 -.13 .76 0Q.1 .1 0 1Q-.1 .1 -.76 0Q-.1 -.13 0 -1');
+  function glint(c, x, y, r, color = '#fff8c9', angle = 0) {
+    place(c, x, y, r, angle);
+    c.fillStyle = color;
+    c.fill(diamond);
+    c.restore();
+  }
+  return {
+    tau,
+    clamp,
+    mix,
+    rand,
+    seed,
+    fit,
+    paint,
+    path,
+    rect,
+    dot,
+    oval,
+    linear,
+    grad,
+    radial,
+    glow,
+    place,
+    star,
+    glint,
+  };
+})();
+
+</script>
+<script>
+// src/toys.js
+// 所有玩具都按固定的设计坐标绘制。缓存成小画布后，逐帧只做移动和旋转。
+(() => {
+  'use strict';
+  const { paint, path, rect, dot, oval, linear, grad, radial, glow, place, star, glint, fit } = Snow;
+  const ink = '#491e37';
+  const white = '#fffdf1';
+
+  function holly(c, x, y, s, a) {
+    place(c, x, y, s, a);
+    for (const sign of [-1, 1]) {
+      c.save();
+      c.scale(sign, 1);
+      c.rotate(sign === 1 ? 0.3 : -0.18);
+      path(
+        c,
+        'M0 0Q6-12 1-24Q12-20 15-33Q23-28 34-36Q28-25 35-18Q22-17 25-7Q12-10 0 0Z',
+        grad(c, -33, -3, '#a3ea53', '#239653', '#087451'),
+        '#185035',
+        2.3
+      );
+      path(c, 'M4-5 26-26', null, '#c0ed68', 2.7);
+      c.restore();
+    }
+    for (const [u, v] of [
+      [8, -6],
+      [-9, -4],
+      [0, 6],
+    ]) {
+      dot(c, u, v, 9.2, radial(c, u - 3, v - 3, 12, '#ff9480', '#f63c38', '#b11128'), '#8a162a', 1.7);
+      dot(c, u - 3, v - 3, 2.5, white);
+    }
+    c.restore();
+  }
+
+  function hat(c, x = 99, y = 59, scale = 0.94) {
+    place(c, x, y, scale, -0.38);
+    path(
+      c,
+      'M-53 38C-63 17-88 14-103 41C-100-13-43-67 12-15Q43 5 52 36Z',
+      linear(c, -44, -28, -8, 41, '#ff7455', '#fc3433', '#b2082b'),
+      '#6d1732',
+      6
+    );
+    path(c, 'M-100 37Q-59-5-38 5Q-49 17-34 31L-58 34Q-81 14-100 37', '#a50532');
+    path(c, 'M-67-15Q-37-39-12-20', null, '#ff9772', 5);
+    path(
+      c,
+      'M-51 20Q-56 11-32 0Q-20-6-6-6Q13-10 32-5Q57-4 61 10Q73 30 55 35Q13 28-34 51Q-57 61-60 40Q-66 24-51 20Z',
+      grad(c, 0, 44, white, '#fff5d8', '#ffc194'),
+      '#822437',
+      5
+    );
+    path(c, 'M-46 23Q-23 5 16 3', null, 'white', 8);
+    dot(c, -102, 41, 22, grad(c, 24, 56, white, '#ffdebc'), '#802535', 5);
+    dot(c, -108, 34, 8, 'white');
+    c.restore();
+  }
+
+  // 三个字单独旋转，并按底边、描边、字面、积雪的顺序上色。
+  const letters = [
+    [
+      152,
+      158,
+      -0.102,
+      [
+        'M4 40H42M25 6V135Q25 152 8 144M2 97L44 78',
+        'M105 0L111 8M69 25H144M81 46L86 58M132 45L124 60M60 68H155',
+        'M96 70L75 114Q112 122 145 148M61 93H155M132 96Q119 138 61 149',
+      ],
+    ],
+    [
+      341,
+      140,
+      -0.045,
+      [
+        'M27 3L43 16M8 39H62Q51 72 1 101M37 82V149M56 80L73 99',
+        'M101 4V121Q101 142 119 142H137Q156 142 156 107',
+      ],
+    ],
+    [
+      531,
+      156,
+      0.107,
+      [
+        'M15 18Q14 40 2 62M15 41H65M42 4V149M2 102L66 78',
+        'M99 3Q87 37 69 58M88 32H158Q156 119 145 139Q138 156 112 146',
+        'M110 35Q101 75 75 101M135 34Q128 105 76 144',
+      ],
+    ],
+  ];
+  // 英文和日文标题也用矢量笔画，离线时不需要下载字体。
+  const paths = {
+    G: 'M54 12Q46 3 32 3C-6 3-7 76 32 76Q50 76 58 63V43H36',
+    I: 'M10 3H50M30 4V74M10 75H50',
+    F: 'M8 75V4H57M8 40H45',
+    T: 'M1 4H61M31 4V75',
+    C: 'M55 12C43-1 25-1 13 11C-3 26 1 60 16 70Q35 84 56 66',
+    A: 'M1 75L30 3H33L61 75M12 55H49',
+    H: 'M6 3V75M55 3V75M7 39H54',
+    E: 'M55 4H7V74H56M7 39H46',
+    R: 'M7 75V4H33C64 4 66 43 34 43H7M31 44L58 75',
+    プ: 'M1 18H57Q52 61 15 75',
+    レ: 'M10 5V74Q47 69 71 32',
+    ゼ: 'M2 37L69 26L53 47M21 8V58Q21 76 37 74L66 72',
+    ン: 'M7 12L30 25M7 73Q56 65 71 19',
+    ト: 'M19 3V75M21 30Q43 35 64 48',
+    キ: 'M10 22L70 15M4 51L76 42M35 3L46 76',
+    ャ: 'M7 42L69 29L55 52M23 20L37 76',
+    ッ: 'M6 31L13 47M30 26L36 43M66 26Q62 66 24 76',
+    チ: 'M13 14Q43 14 64 6M3 37H77M45 13V38Q45 62 17 75',
+  };
+  function word(c, str, xs, centerY, scale, width, top) {
+    const glyphs = Array.from(str, (key, i) => {
+      const bend = (2 * i) / (xs.length - 1) - 1;
+      return {
+        p: new Path2D(paths[key]),
+        x: xs[i],
+        dy: 9 * bend * bend + (i % 2 ? 1 : -1.5),
+        angle: bend * 0.082,
+      };
+    });
+    function layer(stroke, color, offset) {
+      for (const g of glyphs) {
+        place(c, g.x, centerY + g.dy + offset, scale, g.angle);
+        c.translate(width === 16 ? -39 : -31, -39);
+        paint(
+          c,
+          g.p,
+          null,
+          color ||
+            grad(
+              c,
+              -8,
+              84,
+              top ? '#ffffff' : '#fffeeb',
+              top ? '#ffffe1' : '#fff8c3',
+              top ? '#ffea8b' : '#ffce4b'
+            ),
+          width + stroke
+        );
+        c.restore();
+      }
+    }
+    c.shadowColor = '#0412369c';
+    c.shadowBlur = 18;
+    c.shadowOffsetY = 9;
+    layer(26, '#0d2252', 9);
+    c.shadowColor = 'transparent';
+    layer(25, '#fff4ca', 7);
+    layer(21, '#8c1231', 7);
+    layer(20, '#b81729', 3);
+    layer(18, '#ffbb7a', -2);
+    layer(15, '#ec2630', 0);
+    layer(7, '#b6091c', 1);
+    layer(1, '#ed8c2b', 3);
+    layer(0, null, 0);
+  }
+
+  function logo(canvas, lang) {
+    const c = fit(canvas, 680, 290, 2.5);
+    if (lang === 'zh-CN') {
+      chineseLogo(c);
+      hat(c);
+    } else if (lang === 'ja') {
+      word(c, 'プレゼント', [120, 232, 337, 453, 557], 79, 1.08, 16, true);
+      word(c, 'キャッチ', [158, 280, 396, 516], 201, 1.14, 16, false);
+      // 半浊点和浊点用较细的笔画绘制，缩小后依然可辨。
+      dot(c, 151, 40, 19, '#98152d', '#fff6ca', 2);
+      dot(c, 151, 38, 17, '#ef2631');
+      dot(c, 151, 38, 12, '#fff8cd');
+      dot(c, 151, 38, 5, '#aa1527');
+      const dakuten = 'M346 32L352 43M364 27L370 38';
+      path(c, dakuten, null, '#8d122c', 21);
+      path(c, dakuten, null, '#e9252f', 18);
+      path(c, dakuten, null, '#fff7d6', 10);
+      hat(c, 91, 35, 0.67);
+    } else {
+      word(c, 'GIFT', [192, 292, 386, 486], 79, 1.12, 26, true);
+      word(c, 'CATCHER', [82, 167, 245, 326, 414, 498, 582], 201, 0.99, 23, false);
+      hat(c, 158, 36, 0.73);
+    }
+    details(c, lang);
+  }
+
+  function chineseLogo(c) {
+    const glyphs = letters.map(([x, y, a, lines]) => [x, y, a, new Path2D(lines.join(' '))]);
+    function pass(width, color, down, light = false) {
+      glyphs.forEach(([x, y, a, p], index) => {
+        place(c, x, y + down, 1, a);
+        c.translate(-79, -76);
+        const fill = light ? grad(c, -10, 163, '#fffffb', '#fffad8', '#fff1aa', '#ffcd4c') : color;
+        paint(c, p, null, fill, width + (index === 1 ? 6 : width < 31 ? -3.5 : 0));
+        c.restore();
+      });
+    }
+    c.shadowColor = '#0412368a';
+    c.shadowBlur = 26;
+    c.shadowOffsetY = 14;
+    pass(51, '#0d2252', 12);
+    c.shadowColor = 'transparent';
+    pass(50, '#fff3cc', 10);
+    pass(46, '#851937', 10);
+    pass(45, '#ad1227', 6);
+    pass(45, '#ffd599', -1);
+    pass(41, '#ed292e', 0);
+    pass(32, '#b6091c', 2);
+    pass(24, '#ed902b', 4);
+    pass(23, '', 0, true);
+  }
+  function details(c, lang) {
+    const zh = lang === 'zh-CN',
+      ja = lang === 'ja';
+    place(c, zh ? 337 : ja ? 204 : 367, zh ? 49 : ja ? 42 : 29, zh ? 1 : 0.73, 0);
+    path(
+      c,
+      'M-19 4Q-15-13-3-11Q9-24 26-13Q44-11 48 5Q49 16 37 14Q30 9 27 18Q23 33 15 24Q15 12 5 12Q-21 21-19 4Z',
+      grad(c, -10, 20, 'white', '#f5feff', '#bce1fd'),
+      '#b4ddf4',
+      2
+    );
+    c.restore();
+    place(c, zh ? 577 : ja ? 534 : 486, zh ? 81 : ja ? 47 : 39, zh ? 1 : 0.81, 0.075);
+    path(
+      c,
+      'M-34 5Q-34-11-18-12Q-1-26 10-14Q32-14 37 3Q50 2 55 20Q58 31 51 36Q42 39 42 26Q38 17 23 18Q10 20 6 12Q2 5-7 10Q-33 20-34 5Z',
+      grad(c, -10, 27, 'white', '#ebfaff', '#afd6fb'),
+      '#c8e6ff',
+      2
+    );
+    c.restore();
+    holly(c, zh ? 611 : ja ? 581 : 623, zh ? 229 : 236, zh ? 1.14 : 0.92, 0.84);
+    for (const [x, y, r] of [
+      [zh ? 35 : ja ? 52 : 64, zh ? 171 : 124, 22],
+      [ja ? 638 : zh ? 644 : 582, zh ? 132 : 93, 24],
+      [zh ? 425 : ja ? 55 : 95, zh ? 34 : 83, 13],
+      [zh ? 267 : ja ? 82 : 42, zh ? 246 : 241, 12],
+      [zh ? 185 : ja ? 403 : 544, zh ? 37 : 27, 9],
+      [zh ? 657 : ja ? 629 : 614, zh ? 100 : 63, 7],
+      [zh ? 52 : ja ? 89 : 113, zh ? 200 : 128, 7],
+    ]) {
+      glow(c, x, y, r * 1.7, '#ffe7775c');
+      glint(c, x, y, r, '#ffdf5c', 0.1);
+      glint(c, x, y, r * 0.57, white, 0.1);
+    }
+    if (zh)
+      for (const [x, y] of [
+        [206, 44],
+        [236, 238],
+        [407, 241],
+        [641, 165],
+        [25, 142],
+      ])
+        dot(c, x, y, 3, '#ffe498');
+  }
+
+  // 包装纸和丝带分开配色。金色盒子的星星在主循环中另行闪烁。
+  const silk = ['#fff79b', '#ffcd38', '#fa901d', '#af471b'];
+  const paper = {
+    red: ['#ff8270', '#fe3a40', '#be1035', '#801932', silk],
+    mint: ['#86ffe0', '#11d5af', '#008883', '#06465a', ['#fffeda', '#fff8a0', '#f8bb51', '#99512c']],
+    blue: ['#9cf6ff', '#38b6ff', '#405fcd', '#243774', ['#ffb5c2', '#ff5a88', '#e42859', '#8f154a']],
+    purple: ['#edb1ff', '#b570fe', '#7743bc', '#3e235a', silk],
+    gold: ['#fff68a', '#ffcb20', '#f48300', '#ae4911', ['#ffffed', '#fff69e', '#ffbf20', '#c0730a']],
+  };
+  function box(c, color) {
+    const [light, mid, shade, edge, r] = paper[color];
+    const ribbon = linear(c, -10, 0, 12, 0, r[2], r[0], r[1], r[2]);
+    const side = grad(c, -14, 48, shade, mid, mid, shade);
+    rect(c, -42, -13, 84, 60, 7, side, edge, 3.2);
+    path(c, 'M-37-4V35Q-37 42-30 42H30', null, light, 2.4);
+    path(c, 'M35-1V35Q35 39 30 40H19', null, '#64082522', 5);
+    for (const x of [-24, 24]) {
+      if (color === 'gold') {
+        star(c, x, 20, 9, '#fff18d');
+      } else {
+        for (let i = -1; i < 2; i++) glint(c, x + i * 4, 19 + i * 14, i === 0 ? 6 : 3.1, '#fffbdc90');
+      }
+    }
+    rect(c, -10, -4, 20, 51, 2, ribbon, r[3], 1.7);
+    rect(c, -42, -7, 84, 10, 4, '#57022035');
+    rect(c, -47, -24, 94, 23, 5.5, grad(c, -23, -1, light, mid, mid, shade), edge, 3.2);
+    path(c, 'M-41-19H41', null, '#fffbd991', 3.2);
+    rect(c, -11, -23, 22, 22, 2, ribbon, r[3], 1.6);
+    for (const sign of [-1, 1]) {
+      c.save();
+      c.scale(sign, 1);
+      path(c, 'M1-25C7-48 30-64 37-43C42-29 25-27 10-24Z', grad(c, -53, -24, r[0], r[1], r[2]), r[3], 3);
+      path(c, 'M10-28Q27-44 32-39Q36-33 10-28', r[3]);
+      path(c, 'M12-39Q26-55 32-46', null, r[0], 3.3);
+      c.restore();
+    }
+    rect(c, -10, -38, 20, 15, 6, grad(c, -38, -23, r[0], r[1], r[2]), r[3], 2.4);
+    oval(c, -3, -34, 4, 1.9, white);
+    if (color === 'gold') glint(c, 24, -21, 10, white);
+  }
+
+  function cane(c) {
+    const p = new Path2D('M-17-17C-17-52 26-53 26-21V44');
+    c.translate(-7, -1);
+    paint(c, p, null, '#93243a', 28);
+    paint(c, p, null, linear(c, -19, 0, 40, 0, '#e4f8ff', '#fff9e5', '#fffef5', '#ffc0ab'), 23);
+    c.setLineDash([12, 12]);
+    c.lineCap = 'butt';
+    paint(c, p, null, '#ff3541', 23);
+    c.setLineDash([]);
+    c.lineCap = 'round';
+    for (let y = -17; y < 44; y += 24) path(c, 'M15 ' + y + 'l22 9', null, '#ff3541', 5);
+    path(c, 'M-22-19C-22-54 20-47 20-21V42', null, '#ffffff79', 4.6);
+    path(
+      c,
+      'M14 8Q3-12-10-5Q-20 2-10 12Q-2 16 14 8L30 19Q44 20 38 4Q36-7 14 8Z',
+      grad(c, -8, 17, '#a8f354', '#20b575', '#01775d'),
+      '#075b42',
+      2.6
+    );
+    path(c, 'M12 9L-8 29L3 28L7 36L17 10', '#1aae6d', '#075b42', 2);
+    dot(c, 14, 8, 7, '#ffd03a', '#923d25', 2);
+    dot(c, 12, 5, 2.4, white);
+  }
+
+  function coal(c) {
+    path(
+      c,
+      'M-41-9L-22-32Q-19-36-11-37L14-33L36-17L46 9L37 32L9 42L-30 38L-46 17Z',
+      grad(c, -40, 40, '#6d7b94', '#313d5b', '#151b35'),
+      '#eaf7ff',
+      3.3
+    );
+    path(c, 'M-39-6L-19-30L-10-32L10-29L-14-20L-23-6Z', '#a9b6ca');
+    path(c, 'M-39-5L-23-5L-30 26L-42 16M14-30L34-16L40 0L21-7Z', '#56627c');
+    path(c, 'M-17-18L11-28L2-12L-19-9Z', '#708199');
+    path(c, 'M-30 32L-14 31L10 34L32 21L34 30L9 39Z', '#0b0e27');
+    for (const sign of [-1, 1]) {
+      c.save();
+      c.scale(sign, 1);
+      path(c, 'M6 2L23-5Q24 11 14 11Q8 10 6 2', '#ff6646');
+      dot(c, 15, 4, 3, '#fff1a8');
+      c.restore();
+    }
+    path(c, 'M-7 22Q0 14 7 22', null, '#d7deea', 3.6);
+  }
+
+  // 袜口中心为 (0,0)，左右各 66，脚底约在 y=153。
+  function stocking(c, sad) {
+    path(c, 'M43 13Q79-46 84-9Q86 11 53 23', null, ink, 14);
+    path(c, 'M43 13Q79-46 84-9Q86 11 53 23', null, '#f73635', 8);
+    const sock = 'M-56 14L-56 92C-64 130-44 155-9 155L61 150C113 146 110 80 68 77L50 77L54 15Z';
+    path(c, sock, linear(c, -43, 36, 25, 148, '#c90c32', '#ff4e42', '#ef1b32', '#aa0b2b'), ink, 5);
+    c.save();
+    c.clip(new Path2D(sock));
+    path(c, 'M-51 41Q-8 47 50 41', null, '#950c2f66', 14);
+    path(c, 'M-49 112Q-46 143-11 145L61 139', null, '#ff544c', 5);
+    path(c, 'M-48 54V98', null, '#ff8872', 4);
+    for (const y of [96, 124])
+      path(c, 'M-58 ' + y + 'Q-17 ' + (y + 4) + ' 74 ' + (y - 5), null, '#ffe28c', 3.7);
+    for (let i = -2; i <= 2; i++) {
+      place(c, i * 21 + 5, 110 - i * 1.25, 1, 0);
+      if (i % 2 === 0) {
+        path(c, 'M-7 0H7M0-8V8M-5-5L5 5M-5 5L5-5', null, '#ffefc4', 2.3);
+      } else path(c, 'M0-6 5 0 0 6-5 0Z', '#ffefc4');
+      c.restore();
+    }
+    const cream = grad(c, 80, 154, '#fffef5', '#fff7dd', '#f7c596');
+    path(c, 'M75 70Q40 97 67 157L111 158L116 76Z', cream, '#b32a31', 3.4);
+    path(c, 'M-66 103Q-17 106-20 158H-76Z', cream, '#b32a31', 3.4);
+    path(c, 'M-61 110Q-26 110-26 157M76 77Q45 104 72 154', null, '#ffefdc', 3.4);
+    path(c, 'M72 87Q88 93 89 108', null, '#fff', 6);
+    c.restore();
+    path(c, sock, null, ink, 5);
+    // 绒毛翻边和冬青果
+    const cuff =
+      'M-64 16Q-71 2-58-5Q-52-10-44-8Q-35-15-22-10Q-13-15 0-11Q11-16 25-10Q38-15 47-9Q65-12 64 6Q73 16 64 25Q68 41 52 41Q42 48 29 42Q19 49 7 44Q-6 50-20 43Q-35 50-47 42Q-67 47-65 32Q-74 26-64 16Z';
+    path(c, cuff, grad(c, -6, 45, 'white', '#fffef1', '#fff4d6', '#efc09c'), ink, 4.5);
+    path(c, 'M-54 8Q-24 1 20 5', null, 'white', 8);
+    path(c, 'M-43 36Q-31 40-22 33M-13 36Q-2 42 9 35M18 35Q31 40 36 33', null, '#ffefcf', 3);
+    holly(c, 45, 12, 0.75, 0.48);
+    for (const sign of [-1, 1]) {
+      const x = sign * 23 - 1;
+      oval(c, x + sign * 10, 77, 9, 5, '#ff9588');
+      if (sad) path(c, 'M' + (x - 6) + ' 66q6 6 12-1', null, '#431831', 4);
+      else {
+        oval(c, x, 65, 5.2, 7.5, '#3b1729');
+        dot(c, x - 1.4, 62, 2.3, white);
+      }
+    }
+    path(c, sad ? 'M-9 79Q-2 66 6 79' : 'M-10 70Q-3 84 7 70', null, '#511625', 4.2);
+  }
+
+  const cache = new Map();
+  function sprite(c, name, x, y, size, angle = 0) {
+    const isSock = name === 'sock' || name === 'sad';
+    const unit = isSock ? 240 : 132;
+    const centerY = isSock ? 50 : 66;
+    if (!cache.has(name)) {
+      const canvas = document.createElement('canvas');
+      const g = fit(canvas, unit, unit, 3);
+      g.translate(unit / 2, centerY);
+      if (isSock) stocking(g, name === 'sad');
+      else if (name === 'coal') coal(g);
+      else if (name === 'cane') cane(g);
+      else box(g, name);
+      cache.set(name, canvas);
+    }
+    place(c, x, y, size / (isSock ? 132 : 100), angle);
+    c.drawImage(cache.get(name), -unit / 2, -centerY, unit, unit);
+    c.restore();
+  }
+  function drawIcons() {
+    const badge = document.querySelector('#badge');
+    sprite(fit(badge, 120, 120, 2), 'red', 60, 60, 100);
+    document.querySelectorAll('[data-toy]').forEach(canvas => {
+      const name = canvas.dataset.toy;
+      sprite(
+        fit(canvas, 120, 120, 2),
+        name === 'box' ? 'mint' : name,
+        60,
+        60,
+        92,
+        name === 'cane' ? 0.36 : -0.08
+      );
+    });
+  }
+  Object.assign(Snow, { sprite, drawIcons, logo });
+})();
+
+</script>
+<script>
+// src/scene.js
+// 夜空、远山和近景只在改变窗口大小时重画。飘雪和闪光在透明的游戏层更新。
+(() => {
+  'use strict';
+  const {
+    tau,
+    clamp,
+    seed,
+    paint,
+    path,
+    oval,
+    rect,
+    dot,
+    linear,
+    grad,
+    radial,
+    glow,
+    place,
+    star,
+    glint,
+    fit,
+    sprite,
+  } = Snow;
+  const frost = '#f5feff';
+  const bulbs = ['#ffbe38', '#ff5845', '#ffdf59', '#48ffbf', '#ffc844'];
+  const windows = ['#fff8ac', '#ffc051', '#ff9b38'];
+  let w, h, u, thin, lights, flakes, smoke, twinkles;
+  function light(c, x, y, r, col) {
+    glow(c, x, y, r * 5, col + '55');
+    glow(c, x, y, r * 2.3, col + '99');
+    dot(c, x, y, r, col);
+    dot(c, x - r * 0.18, y - r * 0.12, r * 0.6, '#fffbd0');
+  }
+  function moon(c, x, y, r) {
+    glow(c, x, y, r * 3.7, '#7dd7ff54');
+    glow(c, x, y, r * 2.1, '#fff4ab36');
+    place(c, x, y, r / 60, -0.16);
+    c.shadowColor = '#ffe08a';
+    c.shadowBlur = r * 0.36;
+    const crescent = 'M14-58C-82-79-86 64 1 62Q44 62 60 20C9 45-37-20 14-58Z';
+    path(c, crescent, linear(c, -39, -55, 29, 58, '#fff5a4', '#fffcd2', '#ffdb71'));
+    c.shadowColor = 'transparent';
+    path(c, 'M-19-49Q-47-39-50-3', null, '#fffddd', 4);
+    dot(c, -21, 30, 6, '#ffd26388');
+    dot(c, -35, 17, 3.8, '#ffdb7a80');
+    dot(c, -6, 44, 4, '#fbb75a64');
+    glint(c, 28, -16, 15, '#ffe794', 0.2);
+    glint(c, 48, -41, 6, '#ffe794', 0.2);
+    c.restore();
+  }
+  function sky(c) {
+    const rng = seed(1320);
+    c.fillStyle = grad(c, 0, h * 0.89, '#050e32', '#0a2054', '#133d83', '#2864ab', '#78c4e9');
+    c.fillRect(0, 0, w, h);
+    // 一层散射光与几条淡薄的云带
+    glow(c, w * 0.48, h * 0.28, h * 0.66, '#295aab48');
+    glow(c, w * 0.78, h * 0.72, h * 0.52, '#58bdec55');
+    for (let i = 0; i < 46; i++) {
+      const x = rng(-w * 0.1, w * 1.1),
+        y = rng(h * 0.35, h * 0.89),
+        r = rng(0.08, 0.35) * u;
+      place(c, x, y, 1, -0.12);
+      c.scale(1, rng(0.03, 0.14));
+      glow(c, 0, 0, r, '#b9eaff0b');
+      c.restore();
+    }
+    for (let i = 0; i < clamp((w * h) / 2800, 100, 640); i++) {
+      const x = rng(0, w),
+        y = rng(0, h * 0.8),
+        r = rng(0.48, 1.32) * clamp(u / 700, 0.8, 1.5);
+      c.globalAlpha = rng(0.24, 0.84);
+      dot(c, x, y, r, i % 5 ? '#eafcff' : '#ffe0a6');
+      if (i % 6 === 1) glow(c, x, y, r * 6, '#89ccff99');
+    }
+    c.globalAlpha = 1;
+    const ratio = w / h;
+    let moonX = 0.836 * w,
+      moonY = 0.238 * h,
+      mr = 0.067 * u;
+    if (thin) {
+      moonX = (ratio > 0.63 ? 0.834 : 0.79) * w;
+      moonY = (ratio > 0.63 && h > 520 ? 0.143 : 0.161) * h;
+      mr = Math.min(0.089 * u, 0.046 * h);
+    } else if (ratio < 1.24) {
+      moonX = 0.912 * w;
+      mr = 0.055 * u;
+    }
+    moon(c, moonX, moonY, mr);
+    twinkles = [];
+    for (let i = 0; i < clamp((w * h) / 23500, 18, 72); i++) {
+      const x = rng(0.012, 0.988) * w,
+        y = rng(0.045, 0.71) * h;
+      if ((Math.abs(x - w / 2) < 0.28 * u && y < h * 0.68) || Math.hypot(x - moonX, y - moonY) < mr * 1.2)
+        continue;
+      const r = rng(0.004, 0.012) * u;
+      const color = i % 3 ? '#fff2ad' : '#bdedff';
+      glow(c, x, y, r * 2.3, color + '43');
+      twinkles.push({ x, y, r, phase: rng(0, tau), color });
+    }
+    // 低对比度的星云，减少大面积渐变产生的色带。
+    const n = 128,
+      grain = document.createElement('canvas'),
+      g = fit(grain, n, n, 1);
+    const data = g.createImageData(n, n);
+    for (let i = 0; i < data.data.length; i += 4) {
+      const v = rng() > 0.5 ? 0 : 255;
+      data.data[i] = data.data[i + 1] = data.data[i + 2] = v;
+      data.data[i + 3] = rng(0, 5);
+    }
+    g.putImageData(data, 0, 0);
+    c.fillStyle = c.createPattern(grain, 'repeat');
+    c.fillRect(0, 0, w, h * 0.9);
+  }
+  function garland(c) {
+    lights = [];
+    // 悬垂的彩灯，以抛物线排布，并让灯座随电线倾斜
+    function strand(a, b, drop, n, side) {
+      const radius = clamp(u * 0.0078, 3.1, 10.5);
+      const y0 = -radius * 4;
+      const p = new Path2D();
+      p.moveTo(a, y0);
+      p.quadraticCurveTo((a + b) / 2, 2 * drop - y0, b, y0);
+      paint(c, p, null, '#071932', radius * 0.75);
+      paint(c, p, null, '#2f816f', radius * 0.24);
+      for (let i = 0; i < n; i++) {
+        const t = (i + 0.55) / n,
+          x = a + t * (b - a),
+          y = y0 + 4 * t * (1 - t) * (drop - y0);
+        const angle = Math.atan((4 * (1 - 2 * t) * (drop - y0)) / (b - a)) * 0.66 + Math.sin(4 * i) * 0.1;
+        const col = bulbs[(i + side) % bulbs.length];
+        place(c, x, y, radius, -angle);
+        rect(c, -0.56, -0.36, 1.12, 1.63, 0.28, '#10404a', '#091831', 0.23);
+        rect(c, -0.59, 0.7, 1.18, 0.38, 0.14, '#639a81');
+        glow(c, 0, 2.36, 5.1, col + '77');
+        glow(c, 0, 2.36, 2.3, col + '99');
+        oval(c, 0, 2.24, 1.04, 1.43, col);
+        oval(c, -0.1, 2.15, 0.64, 1.04, '#fffbc7aa');
+        oval(c, -0.37, 1.98, 0.21, 0.57, '#ffffffcc');
+        c.restore();
+        lights.push({
+          x: x + Math.sin(angle) * 2.3 * radius,
+          y: y + Math.cos(angle) * 2.3 * radius,
+          r: radius,
+        });
+      }
+    }
+    if (thin) strand(-0.08 * w, 1.08 * w, 0.052 * h, 13, 1);
+    else {
+      const n = Math.round(clamp((0.4 * w) / (u * 0.052), 9, 30));
+      strand(-0.087 * w, 0.335 * w, 0.113 * h, n, 0);
+      strand(0.303 * w, 0.697 * w, 0.048 * h, n, 1);
+      strand(0.665 * w, 1.087 * w, 0.113 * h, n, 2);
+    }
+  }
+
+  // 远处几层松林、村落与积雪坡面
+  function ridge(c, base, amp, freq, phase, colors) {
+    const y = x =>
+      h * base +
+      amp *
+        u *
+        (0.5 * Math.sin((x / w) * freq + phase) +
+          0.23 * Math.cos((x / w) * 13 + phase) -
+          Math.pow(x / w - 0.5, 2) * 1.3);
+    const p = new Path2D();
+    p.moveTo(0, h);
+    for (let x = 0; x < w + 5; x += 4) p.lineTo(x, y(x));
+    p.lineTo(w, h);
+    paint(c, p, grad(c, base * h - amp * u * 0.6, base * h + amp * u, ...colors));
+    return y;
+  }
+  function forest(c, y, size, color, k) {
+    const r = seed(k);
+    for (let i = -size; i < w + size; ) {
+      const z = r(0.33, 1.3) * size;
+      place(c, i, y(i) + 0.05 * z, z, r(-0.06, 0.06));
+      c.scale(r(0.7, 1.13), 1);
+      path(
+        c,
+        'M-.05 0V-.14H-.27L-.155-.38H-.218L-.114-.61H-.15L0-1 .15-.61H.114L.218-.38H.155L.27-.14H.05V0Z',
+        color
+      );
+      c.restore();
+      i += z * r(0.17, 0.45);
+    }
+  }
+  function village(c) {
+    const distant = ridge(c, 0.754, 0.07, 10, 1, ['#659fd5', '#3772b0']);
+    forest(c, distant, 0.043 * u, '#5895c8', 492);
+    const distant2 = ridge(c, 0.795, 0.066, 7, 4, ['#7fbbea', '#4b86c4']);
+    forest(c, distant2, 0.085 * u, '#3a78b4', 675);
+    const r = seed(864);
+    for (let x = 0; x < w; ) {
+      const size = r(0.024, 0.066) * u;
+      place(c, x, distant2(x), size, r(-0.05, 0.05));
+      rect(c, -0.56, -0.55, 1.18, 0.6, 0.015, '#426598');
+      path(c, 'M-.7-.48L-.27-1H.45L.74-.48Z', '#365989');
+      path(c, 'M-.65-.5L-.27-1H.45L.74-.48H.05L-.27-1Z', '#c0e8ff');
+      for (let j = 0; j < 3; j++) {
+        const px = j * 0.35 - 0.36,
+          py = r(-0.4, -0.26);
+        rect(c, px - 0.065, py, 0.13, 0.2, 0.02, '#ffe384');
+        glow(c, px, py + 0.08, 0.43, '#ffac4666');
+      }
+      c.restore();
+      x += r(1.1, 4.2) * size;
+    }
+    const ground = ridge(c, 0.836, 0.05, 8, 3, ['#caedff', '#81b7df', '#5891c2']);
+    forest(c, ground, 0.061 * u, '#3568a1', 499);
+    for (let i = 0; i < 65; i++) {
+      const x = r(0, w),
+        y = ground(x) - r(0, u * 0.026);
+      light(c, x, y, r(0.0008, 0.0024) * u, '#ffd96c');
+    }
+    ridge(c, 0.86, 0.054, 9, 1, ['#d5edff', '#84bfe4', '#6294cc']);
+    const layers = [
+      [-0.04, 0.89, 0.36],
+      [0.037, 0.86, 0.245],
+      [0.193, 0.86, 0.199],
+      [0.319, 0.868, 0.117],
+      [0.362, 0.88, 0.14],
+      [0.672, 0.88, 0.16],
+      [0.735, 0.883, 0.23],
+      [0.9, 0.85, 0.28],
+      [0.958, 0.88, 0.3],
+      [1, 0.87, 0.41],
+    ];
+    for (const [x, y, s] of layers) fir(c, x * w, y * h, u * s, false);
+    if (!thin) {
+      cabin(c, w * 0.267, h * 0.864, u * 0.124, 0.84);
+      fir(c, w * 0.214, h * 0.88, u * 0.153, false);
+      fir(c, w * 0.653, h * 0.881, u * 0.105, false);
+    }
+    ridge(c, 0.897, 0.036, 8, 0, ['#e3faff', '#94c4ee', '#7faee2']);
+  }
+  function fir(c, x, y, size, decorated) {
+    place(c, x, y, size / 300);
+    const r = seed(Math.round(x + 22));
+    oval(c, 0, 0, 88, 9, '#26589b4d');
+    rect(c, -14, -68, 28, 69, 4, '#4b3342');
+    rect(c, -11, -40, 8, 33, 3, '#885646');
+    path(c, 'M-86-41L0-268L86-41Z', decorated ? '#084955' : '#164478');
+    for (let i = 0; i < 4; i++) {
+      const wide = 112 - 21 * i,
+        deep = 150 - i * 13,
+        base = -13 - 53 * i;
+      place(c, 0, base, 1);
+      c.scale(wide / 100, deep / 100);
+      const needle =
+        'M0-100Q-32-49-93-20Q-107-13-93-8Q-73 2-52-3C-43 5-22 7-13 3Q3 16 22 6Q47 9 57-1Q85 2 98-8Q106-14 90-20Q38-48 0-100Z';
+      const pine = decorated
+        ? linear(c, -46, -60, 0, 4, '#2bafa0', '#12817e', '#084955', '#063552')
+        : grad(c, -55, 9, '#3369a6', '#154073', '#0d3156');
+      path(c, needle, pine, '#082954', 1.7);
+      path(
+        c,
+        'M-64-17Q-45-5-30-8M31-12Q49-5 57-15M-4-8Q9 2 21-8',
+        null,
+        decorated ? '#31a99877' : '#36709988',
+        3
+      );
+      const ice =
+        'M-6-99Q2-108 8-97Q28-60 94-25Q106-15 92-11Q78-6 59-16Q57-5 42-6Q37-7 34-4Q26-1 14-11Q-7 3-27-9Q-52-1-63-14Q-84-8-94-13Q-104-18-92-25Q-41-49-6-99Z';
+      c.save();
+      c.translate(0, -8);
+      c.scale(1, 0.92);
+      const snow = decorated
+        ? grad(c, -86, -9, '#fff', '#def6ff', '#86b9f0')
+        : grad(c, -93, -8, '#dcfaff', '#95c5f2', '#5994ce');
+      path(c, ice, snow, '#4481b1', 1.4);
+      path(c, 'M-87-24Q-58-33-33-61Q-45-39-68-25Q-84-16-87-24', decorated ? '#ffffffa8' : '#ceeeff88');
+      path(c, 'M-35-23Q-10-13 6-24Q14-13 37-21', null, '#f5ffff44', 3.2);
+      c.restore();
+      c.restore();
+      if (!decorated) continue;
+      // 沿着树枝缠绕的细灯串
+      const bulbsN = 9 - i;
+      const curve = t => base - 21 + 12 * (1 - t * t) + t * (i % 2 ? -12 : 12);
+      const line = new Path2D();
+      for (let t = -0.87; t <= 0.89; t += 0.05) line.lineTo(t * wide, curve(t));
+      paint(c, line, null, '#614e29', 2.4);
+      for (let j = 0; j < bulbsN; j++) {
+        const t = (j / (bulbsN - 1)) * 1.68 - 0.84,
+          px = t * wide,
+          py = curve(t);
+        light(c, px, py, 3.05, bulbs[(j + i * 2) % 5]);
+        lights.push({ x: x + (px * size) / 300, y: y + (py * size) / 300, r: size * 0.0105 });
+      }
+      for (let j = 0; j < 4 - i; j++) {
+        const px = ((j / (3.3 - i)) * 1.23 - 0.5) * wide,
+          py = base - 30 + r(-7, 3);
+        const col = ['#ff484a', '#f9a721', '#42c8ff', '#f52d50'][(i + j) % 4];
+        rect(c, px - 2, py - 10, 4, 5, 1, '#ffec99');
+        dot(c, px, py, 7, radial(c, px - 2, py - 4, 11, '#fff1b7', col, '#6d1c44'), '#ffe3a87a', 1.3);
+        dot(c, px - 2, py - 3, 1.8, '#fff4c5');
+      }
+    }
+    if (decorated) {
+      glow(c, 0, -291, 56, '#fff16298');
+      glow(c, 0, -291, 34, '#ffcc18bb');
+      star(c, 0, -291, 22, grad(c, -309, -270, '#ffffb8', '#ffc22d'), '#ffc443', 4);
+      star(c, 0, -292, 16, '#fff394', '#fff8b8', 1.5);
+      glint(c, 0, -293, 12, 'white');
+    }
+    c.restore();
+  }
+  function cabin(c, x, y, height, alpha = 1) {
+    const s = height / 210,
+      edge = '#3c2a49';
+    place(c, x, y, s);
+    c.globalAlpha = alpha;
+    if (alpha === 1) smoke = { x: x + 64 * s, y: y - 210 * s, s };
+    oval(c, 4, 0, 154, 15, '#355b9a55');
+    // 原木墙面和坡屋顶
+    rect(c, 31, -108, 96, 105, 2, grad(c, -105, 0, '#482039', '#94402f', '#54243a'), edge, 3);
+    path(c, 'M-119 0V-116L-37-199L49-117V0Z', grad(c, -164, 0, '#5a2433', '#c66736', '#883537'), edge, 3);
+    for (let i = 0; i < 10; i++) {
+      rect(c, -117, -7 - i * 11, 163, 2, 1, '#41133352');
+      rect(c, 50, -7 - i * 11, 74, 2, 1, '#41133375');
+    }
+    path(c, 'M-48-201L56-193L147-101L50-97Z', grad(c, -200, -100, '#498ed0', '#bbddff', '#5e8fca'), edge, 4);
+    rect(c, 44, -206, 39, 48, 2, '#89373a', edge, 3);
+    rect(c, 44, -206, 13, 40, 1, '#bf5742');
+    rect(c, 39, -214, 50, 13, 3, '#743143', edge, 3);
+    path(
+      c,
+      'M39-205Q27-217 47-220Q59-225 72-219Q93-222 91-208Q88-201 76-204Q65-199 58-205Q44-200 39-205Z',
+      frost
+    );
+    path(
+      c,
+      'M-34-209L56-199Q70-201 87-182L144-114Q154-102 142-99Q131-96 123-104Q110-93 83-104Q69-97 54-106Z',
+      grad(c, -210, -97, frost, '#c3e8ff', '#7db3eb'),
+      '#75a2db',
+      2
+    );
+    path(c, 'M-43-194L56-100H140', null, '#713044', 16);
+    path(c, 'M-130-93L-37-191L56-93', null, edge, 23);
+    path(c, 'M-133-97L-37-196L56-97', null, '#a34237', 16);
+    path(
+      c,
+      'M-141-102Q-148-112-134-122L-55-203Q-31-228-15-199L66-113Q74-102 61-97Q48-94 40-108Q30-105 23-120L-35-185L-75-144Q-83-130-91-131L-121-103Q-129-91-141-102Z',
+      grad(c, -200, -99, '#fff', '#e8f9ff', '#93c6fe'),
+      '#5682bc',
+      3
+    );
+    path(c, 'M-136-113L-46-204Q-37-216-22-201L58-115', null, '#faffff', 8);
+    for (let i = 0; i < 9; i++) path(c, 'M' + (57 + 10 * i) + '-98l2 14 3-14', '#c3eaff');
+    // 山墙小圆窗
+    glow(c, -37, -125, 54, '#ff9427a8');
+    dot(c, -37, -125, 20, '#ffdea4', edge, 4);
+    dot(c, -37, -125, 16, grad(c, -140, -110, ...windows), '#b55722', 2);
+    path(c, 'M-52-125H-22M-37-140V-110', null, '#9d572b', 3);
+    function windowAt(px, width) {
+      place(c, px, -54, 1);
+      glow(c, 0, 0, width * 1.68, '#ff9b286e');
+      rect(c, -width / 2, -23, width, 46, 4, grad(c, -16, 25, ...windows), '#521b2b', 5);
+      rect(c, -width / 2, -23, width, 46, 4, null, '#ffb753', 2);
+      path(c, 'M0-22V22M' + -width / 2 + ' -3H' + width / 2, null, '#9b4a29', 3.2);
+      rect(c, -width / 2 - 5, 22, width + 10, 7, 3, '#d6f2ff', '#754043', 1.4);
+      c.restore();
+    }
+    windowAt(-84, 31);
+    windowAt(11, 31);
+    windowAt(87, 43);
+    rect(c, -58, -77, 44, 77, 5, '#4d2736', edge, 4);
+    rect(c, -53, -72, 34, 72, 4, '#873c34', '#cb663b', 2);
+    dot(c, -24, -33, 3.5, '#ffd163');
+    dot(c, -36, -55, 10, null, '#207254', 6);
+    dot(c, -37, -45, 4, '#f53838');
+    rect(c, -67, -9, 60, 10, 5, '#c7e3f9');
+    for (let i = -5; i <= 5; i++) light(c, -37 + i * 16, -174 + Math.abs(i) * 17.6, 2.8, '#ffce48');
+    for (let i = 0; i < 6; i++) light(c, 60 + i * 14, -90, 2.9, bulbs[i % 5]);
+    for (let i = 0; i < 13; i++) oval(c, -113 + i * 20, 0, 23, 7 + Math.sin(i * 3) * 3, '#e3f6ff');
+    c.restore();
+  }
+
+  function fence(c, x, y, s) {
+    place(c, x, y, s);
+    rect(c, -90, -24, 180, 8, 1, '#79444b', '#2b3d5d', 2);
+    rect(c, -90, -26, 180, 5, 2, '#e3f8ff');
+    for (let i = -2; i <= 2; i++) {
+      place(c, i * 41, 0, 1, 0.05 * Math.cos(i * 2));
+      rect(c, -7, -37, 14, 39, 3, linear(c, -7, 0, 7, 0, '#583044', '#a9634d', '#533a54'), '#34324b', 1.6);
+      rect(c, -10, -40, 20, 8, 4, '#f3ffff');
+      c.restore();
+    }
+    c.restore();
+  }
+  function ground(c) {
+    const r = seed(125),
+      a = thin ? 0.106 : 0.115,
+      tree = thin ? 0.44 : 0.423;
+    fir(c, -0.013 * w, 0.91 * h, (thin ? 0.66 : 0.39) * u, false);
+    if (!thin) fence(c, w * 0.213, h * 0.921, u / 860);
+    cabin(c, w * (thin ? 0.876 : 0.848), h * 0.919, u * (thin ? 0.342 : 0.27));
+    fir(c, w * 1.016, 0.931 * h, u * (thin ? 0.22 : 0.24), false);
+    fir(c, a * w, h * 0.929, u * tree, true);
+    if (!thin) {
+      sprite(c, 'purple', w * a - u * 0.065, h * 0.914, u * 0.065, -0.08);
+      sprite(c, 'red', w * a - u * 0.026, h * 0.914, u * 0.071, 0.09);
+      sprite(c, 'mint', w * a + u * 0.021, h * 0.924, u * 0.05, -0.07);
+      fence(c, w * 0.984, h * 0.948, u / 770);
+    }
+    // 近景雪地。中央留出袜子滑动的空间。
+    const y = ridge(c, 0.94, 0.019, 9, -1, ['#fff', '#deefff', '#bddffa']);
+    const bank = new Path2D();
+    bank.moveTo(0, h);
+    bank.lineTo(0, h * 0.948);
+    bank.bezierCurveTo(w * 0.22, h * 1.042, w * 0.39, h * 0.905, w * 0.6, h * 0.962);
+    bank.bezierCurveTo(w * 0.85, h * 1.01, w * 0.86, h * 0.918, w, h * 0.926);
+    bank.lineTo(w, h);
+    paint(c, bank, grad(c, h * 0.943, h * 1.034, '#f5fcff', '#c4e3ff', '#72b3e8'));
+    for (let i = 0; i < w / 7; i++) {
+      const x = r(0, w),
+        py = r(y(x) + 2, h),
+        s = r(0.001, 0.004) * u;
+      if (i % 4 === 1) glint(c, x, py, s * 2, frost);
+      else oval(c, x, py, s * 2.6, s * 0.55, i % 3 ? '#ffffffbb' : '#62a5e042');
+    }
+  }
+  function initScene(canvas, width, height, dpr) {
+    w = width;
+    h = height;
+    thin = w / h < 0.81;
+    u = Math.min(h, w);
+    const c = fit(canvas, w, h, dpr);
+    sky(c);
+    garland(c);
+    village(c);
+    ground(c);
+    const rng = seed(2026);
+    flakes = Array.from({ length: clamp((w * h) / 6300, 60, 275) }, (_, i) => ({
+      x: rng(0, w),
+      y: rng(-10, h),
+      r: clamp(u / 680, 0.72, 1.56) * rng(0.64, 2.55),
+      phase: rng(0, tau),
+      speed: rng(0.6, 1.4),
+      crystal: i % 14 === 2,
+      opacity: rng(0.3, 0.9),
+    }));
+  }
+  const crystal = new Path2D();
+  for (let i = 0; i < 6; i++) {
+    const a = (i * tau) / 6,
+      v = Math.sin(a),
+      z = Math.cos(a);
+    crystal.moveTo(0, 0);
+    crystal.lineTo(v, z);
+    crystal.moveTo(0.8 * v + 0.22 * z, 0.8 * z - 0.22 * v);
+    crystal.lineTo(0.56 * v, 0.56 * z);
+    crystal.lineTo(0.8 * v - 0.22 * z, 0.8 * z + 0.22 * v);
+  }
+  function weather(c, t) {
+    for (const { x, y, phase, color, r } of twinkles) {
+      const v = 0.8 + 0.25 * Math.sin(t * 2.4 + phase);
+      glint(c, x, y, r * v, color);
+    }
+    for (const { x, y, r } of lights) {
+      const v = 0.5 + 0.48 * Math.sin(t * 2.45 + x);
+      dot(c, x, y, r * (0.3 + 0.44 * v), '#ffffe0c9');
+    }
+    if (smoke) {
+      const { x, y, s } = smoke;
+      for (let i = 0; i < 9; i++) {
+        const p = (t * 0.18 + i / 9) % 1;
+        c.globalAlpha = (1 - p) * 0.22;
+        glow(c, x + s * (p * 40 + 10 * Math.sin(p * 8)), y - p * s * 105, s * (12 + 26 * p), '#fff7ec');
+      }
+    }
+    for (const f of flakes) {
+      const x = f.x + 18 * Math.sin(f.phase + t * f.speed),
+        y = ((f.y + 20 + t * (10 + f.r * 12) * f.speed) % (h + 40)) - 20;
+      c.globalAlpha = f.opacity;
+      if (f.crystal) {
+        place(c, x, y, f.r * 2.8 + 3, t * 0.29 + f.phase);
+        paint(c, crystal, null, '#ddf8ff', 0.145);
+        c.restore();
+      } else dot(c, x, y, f.r, '#fff');
+    }
+    c.globalAlpha = 1;
+  }
+  function sparkle(c, x, y, size, t) {
+    const v = Math.sin(5 * t);
+    glow(c, x, y, size * 0.94, '#ffca3755');
+    for (let i = 0; i < 4; i++) {
+      const a = (i * tau) / 4 + t * 0.58;
+      glint(
+        c,
+        x + size * 0.64 * Math.sin(a),
+        y - size * 0.61 * Math.cos(a),
+        size * (0.12 + 0.08 * v * (i % 2 ? 1 : -1)),
+        i % 2 ? '#fff083' : '#fffcdb'
+      );
+    }
+  }
+  function decorations(c, t) {
+    const ratio = w / h,
+      compact = ratio < 1.24;
+    const items = thin
+      ? [
+          ['red', 0.173, ratio > 0.63 ? 0.138 : 0.156, ratio > 0.63 ? 0.093 : 0.118, -0.3],
+          ['gold', 0.892, ratio > 0.63 ? 0.481 : 0.46, 0.103, 0.26],
+          ['cane', 0.106, 0.534, 0.115, -0.36],
+        ]
+      : compact
+        ? [
+            ['red', 0.092, 0.335, 0.087, -0.29],
+            ['cane', 0.819, 0.568, 0.074, 0.37],
+            ['gold', 0.898, 0.438, 0.078, 0.27],
+          ]
+        : [
+            ['red', Math.min(0.196, 0.5 - 0.445 / ratio), 0.309, 0.106, -0.29],
+            ['mint', 0.264, 0.535, 0.075, 0.22],
+            ['gold', Math.max(0.747, 0.5 + 0.398 / ratio), 0.424, 0.092, 0.28],
+            ['cane', 0.878, 0.528, 0.097, 0.46],
+          ];
+    if (ratio < 0.51 && h > 670) items.push(['mint', 0.807, 0.683, 0.105, 0.28]);
+    if (ratio >= 1 && compact) items.push(['mint', 0.239, 0.554, 0.065, 0.24]);
+    for (const [toy, px, py, d, angle] of items) {
+      const v = t * 1.55 + px * 19,
+        size = u * d;
+      const x = w * px + Math.sin(v * 0.7) * size * 0.04,
+        y = h * py + Math.cos(v) * size * 0.075;
+      place(c, x, y, size / 100, angle + Math.sin(v) * 0.09);
+      if (!thin || toy !== 'gold')
+        path(c, 'M-16-65V-112M1-76V-125M22-66V-92', null, grad(c, -121, -60, '#fff5c100', '#fffccc81'), 2.8);
+      c.restore();
+      if (toy === 'gold') sparkle(c, x, y, size, t);
+      sprite(c, toy, x, y, size, angle + Math.sin(v) * 0.09);
+      if (toy !== 'gold')
+        glint(c, x + size * 0.65, y - size * 0.27, size * (0.12 + Math.sin(v * 2) * 0.03), '#fff3b9');
+    }
+  }
+  Object.assign(Snow, { initScene, weather, decorations, sparkle });
+})();
+
+</script>
+<script>
+// src/audio.js
+// Web Audio 在用户手势后初始化。音效和音乐使用独立音量通道。
+(() => {
+  'use strict';
+  // J. Pierpont《Jingle Bells》，G. W. Bemis 1888 年版，第 109 页。
+  // https://files.hawaii.gov/dags/archives/M93/M93-17-135_o.pdf#page=112
+  // 仅演奏该公版乐谱副歌的声乐旋律。数字为十六分音符数量，休止符用 - 表示。
+  const first = 'B2 B2 B4 B2 B2 B4  B2 D2 G3 A1 B6 -2  C2 C2 C3 C1 C2 B2 B2 B1 B1 ';
+  const refrain = (first + 'B2 A2 A2 G2 A2 D6 ' + first + 'D2 D2 C2 A2 G6 -2')
+    .trim()
+    .split(/\s+/)
+    .map(note => [note[0], Number(note.slice(1))]);
+  const hz = { G: 392, A: 440, B: 493.88, C: 523.25, D: 587.33 };
+  const unit = 60 / (4 * 79);
+
+  class Sound {
+    constructor() {
+      this.ctx = null;
+      this.fx = true;
+      this.music = true;
+      this.inGame = false;
+      this.cursor = 0;
+      this.next = 0;
+    }
+    unlock() {
+      try {
+        if (!this.ctx) {
+          const Context = window.AudioContext || window.webkitAudioContext;
+          if (!Context) return;
+          const ctx = (this.ctx = new Context());
+          this.effectsBus = ctx.createGain();
+          this.bgmBus = ctx.createGain();
+          this.effectsBus.connect(ctx.destination);
+          this.bgmBus.connect(ctx.destination);
+          this.effectsBus.gain.value = this.fx ? 0.58 : 0;
+          this.bgmBus.gain.value = 0;
+        }
+        if (this.ctx.state !== 'running') {
+          this.ctx
+            .resume()
+            .then(() => this.tick())
+            .catch(() => {});
+        }
+      } catch (_) {
+        this.ctx = null;
+      } // 无音频设备时仍然可以玩
+    }
+    sync(playing, restart = false) {
+      this.inGame = playing;
+      if (restart) this.cursor = 0;
+      if (!this.ctx) return;
+      const now = this.ctx.currentTime;
+      this.effectsBus.gain.setTargetAtTime(this.fx ? 0.58 : 0, now, 0.008);
+      this.bgmBus.gain.setTargetAtTime(playing && this.music ? 0.22 : 0, now, 0.016);
+      if (!playing || !this.music || restart || this.next < now) this.next = now + 0.06;
+      if (playing) this.tick();
+    }
+    // 用极短起音和指数衰减模拟敲击。每个振荡器都显式停止。
+    tone(bus, freq, time, len, level, end = freq) {
+      const ctx = this.ctx,
+        osc = ctx.createOscillator(),
+        env = ctx.createGain();
+      osc.frequency.setValueAtTime(freq, time);
+      if (end !== freq) osc.frequency.exponentialRampToValueAtTime(end, time + len);
+      env.gain.setValueAtTime(0.00001, time);
+      env.gain.linearRampToValueAtTime(level, time + 0.007);
+      env.gain.exponentialRampToValueAtTime(0.00001, time + len);
+      osc.connect(env).connect(bus);
+      osc.start(time);
+      osc.stop(time + len + 0.012);
+    }
+    // 利用音频时钟少量预排，避免长定时器使暂停、静音失效。
+    tick() {
+      if (!this.ctx || !this.music || !this.inGame || this.ctx.state !== 'running') return;
+      const now = this.ctx.currentTime;
+      if (this.next < now) this.next = now + 0.01;
+      while (this.next < now + 0.095) {
+        const [note, n] = refrain[this.cursor++];
+        if (note !== '-') {
+          const f = hz[note],
+            len = Math.min(1.32, n * unit + 0.39);
+          this.tone(this.bgmBus, f, this.next, len, 0.186);
+          this.tone(this.bgmBus, f * 2.003, this.next, len * 0.7, 0.086);
+          this.tone(this.bgmBus, f * 3.99, this.next, len * 0.35, 0.02);
+        }
+        this.next += n * unit;
+        if (this.cursor === refrain.length) {
+          this.cursor = 0;
+          this.next += 1.5;
+        }
+      }
+    }
+    play(kind) {
+      if (!this.ctx || !this.fx) return;
+      const t = this.ctx.currentTime;
+      const hit = (freq, dt, len, amp, end) => this.tone(this.effectsBus, freq, t + dt, len, amp, end);
+      if (kind === 'miss' || kind === 'coal') {
+        hit(kind === 'coal' ? 205 : 270, 0, 0.39, 0.39, 64);
+        hit(119, 0.05, 0.39, 0.28, 65);
+      } else if (kind === 'over') {
+        // 一声带尾音的低鸣和渐弱的风铃声
+        hit(293, 0, 1.05, 0.4, 122);
+        hit(591, 0.016, 0.54, 0.17, 245);
+        for (let i = 0; i < 6; i++) hit(1530 - i * 133, 0.18 + 0.039 * i, 1.35, 0.07, 1350 - i * 133);
+      } else {
+        const rare = kind === 'gold',
+          f = rare ? 1490 : kind === 'cane' ? 1235 : 1015;
+        hit(f, 0, rare ? 1.23 : 0.68, 0.27);
+        hit(f * 2.02, 0, 0.45, 0.095);
+        hit(f * 3.08, 0, 0.24, 0.045);
+        hit(f * 1.008, 0.025, 0.5, 0.075);
+        if (rare) for (let i = 0; i < 6; i++) hit(1800 + Math.random() * 1500, 0.05 + i * 0.043, 0.55, 0.072);
+      }
+    }
+  }
+  Snow.Sound = Sound;
+})();
+
+</script>
+<script>
+// src/round.js
+// 一局游戏的逻辑。横坐标和下落进度均为比例，横竖屏切换不改变接取时机。
+(() => {
+  'use strict';
+  const { clamp, rand } = Snow;
+  const normal = ['red', 'mint', 'blue', 'purple'];
+  const points = { red: 1, mint: 1, blue: 1, purple: 1, cane: 2, gold: 5 };
+  const settings = {
+    lives: 3,
+    rampSeconds: 100,
+    fallStart: 2.35,
+    fallFast: 1.03, // 从顶部落到初始袜口所需秒数
+    growth: 0.025,
+    maxScale: 1.6,
+    interval: 1.14,
+    shortest: 0.44,
+    coalRate: 0.155,
+    goldRate: 0.085,
+    candyRate: 0.18,
+  };
+
+  function layout(w, h) {
+    const unit = Math.min(w, h);
+    const cuff = clamp(Math.min(h * 0.122, w * 0.219), Math.min(46, w * 0.18, h * 0.13), 178);
+    const size = clamp(Math.min(h * 0.073, w * 0.126), Math.min(30, w * 0.12, h * 0.092), 98);
+    const floor = h * 0.943;
+    return { w, h, unit, size, floor, ...bounds(w, floor, cuff) };
+  }
+  // 画面与碰撞共用袜口宽度和移动边界，袜底始终落在雪地上。
+  function bounds(w, floor, cuff) {
+    return { cuff, lip: floor - cuff * 1.17, left: (cuff * 0.528) / w, right: 1 - (cuff * 0.76) / w };
+  }
+  class Round {
+    constructor(onHit) {
+      this.onHit = onHit;
+      this.score = 0;
+      this.catches = 0;
+      this.scale = 1;
+      this.lives = settings.lives;
+      this.age = 0;
+      this.next = 0;
+      this.n = 0;
+      this.x = this.target = 0.5;
+      this.tilt = 0;
+      this.items = [];
+      this.last = 0.5;
+    }
+    sock(area) {
+      const cuff = area.cuff * this.scale;
+      if (area !== this.lastArea || this.currentSock.cuff !== cuff) {
+        this.lastArea = area;
+        this.currentSock = bounds(area.w, area.floor, cuff);
+      }
+      return this.currentSock;
+    }
+    spawn(area) {
+      const s = settings;
+      const d = clamp(this.age / s.rampSeconds, 0, 1);
+      const chance = Math.random();
+      let type = normal[Math.floor(Math.random() * normal.length)];
+      if (chance < s.coalRate) type = 'coal';
+      else if (chance < s.coalRate + s.goldRate) type = 'gold';
+      else if (chance < s.coalRate + s.goldRate + s.candyRate) type = 'cane';
+      // 首批物品帮助熟悉操作，第一份礼物在正中间。
+      if (this.n < 4) type = ['red', 'cane', 'mint', 'gold'][this.n];
+      const margin = (area.cuff * 0.48) / area.w;
+      const first = Math.max(0.09, margin),
+        last = Math.min(0.91, 1 - margin);
+      // 给键盘移动预留时间，避免后期连续两件礼物在两端同时落地。
+      const span = Math.min(0.78, 0.95 * (s.interval - (s.interval - s.shortest) * d));
+      const pick = () => rand(Math.max(first, this.last - span), Math.min(last, this.last + span));
+      let x = pick();
+      for (let i = 0; i < 6 && Math.abs(x - this.last) < 0.16; i++) x = pick();
+      if (this.n < 3) x = [0.5, 0.27, 0.73][this.n];
+      this.items.push({
+        type,
+        x,
+        p: 0,
+        duration: s.fallStart - (s.fallStart - s.fallFast) * d,
+        phase: rand(0, 6.28),
+        angle: rand(-0.24, 0.24) + (type === 'cane' ? 0.26 : 0),
+      });
+      this.n++;
+      this.last = x;
+      this.next += (s.interval - (s.interval - s.shortest) * d) * rand(0.95, 1.05);
+    }
+    step(dt, dir, area) {
+      if (!this.lives) return;
+      this.age += dt;
+      const goal = Math.min(settings.maxScale, 1 + this.catches * settings.growth);
+      this.scale += (goal - this.scale) * (1 - Math.exp(-dt * 9));
+      if (goal - this.scale < 0.0001) this.scale = goal;
+      const { left, right, cuff, lip } = this.sock(area);
+      const prev = this.x;
+      if (dir) {
+        this.x += dir * dt * 1.37;
+        this.target = this.x;
+      } else {
+        // 使用帧率无关的指数平滑，快速拖动时无需等播放完补间动画。
+        this.x += (this.target - this.x) * (1 - Math.exp(-dt * 38));
+      }
+      this.x = clamp(this.x, left, right);
+      this.target = clamp(this.target, left, right);
+      this.tilt += (clamp((this.x - prev) / dt, -1.5, 1.5) * 0.065 - this.tilt) * (1 - Math.exp(-dt * 16));
+      this.next -= dt;
+      if (this.next <= 0) this.spawn(area);
+
+      const { w, size, floor } = area;
+      const reach = cuff * 0.47 + size * 0.27;
+      for (let i = 0; i < this.items.length; i++) {
+        const item = this.items[i];
+        item.p += dt / item.duration;
+        // 物品沿原来的轨迹下降，袜口升高时提前接住，空中的礼物不会随袜子上移。
+        const y = item.p * area.lip;
+        if (y < lip) continue;
+        const caught = y <= lip + size * 0.51 && Math.abs(item.x - this.x) * w <= reach;
+        if (!caught && y < floor) continue;
+        this.items.splice(i--, 1);
+        const value = caught ? points[item.type] || -1 : item.type === 'coal' ? 0 : -1;
+        if (value < 0) this.lives--;
+        else if (value > 0) {
+          this.score += value;
+          this.catches++;
+        }
+        this.onHit(item, caught, value);
+        if (!this.lives) break;
+      }
+    }
+  }
+  Object.assign(Snow, { Round, layout, settings });
+})();
+
+</script>
+<script>
+// src/languages.js
+// 首次使用英文。分数、音效和成长状态独立于语言选择。
+Snow.languages = {
+  en: {
+    short: 'EN',
+    title: 'Gift Catcher',
+    language: 'Language',
+    board: 'Gift Catcher play area',
+    best: 'Best',
+    controls: 'Game controls',
+    music: 'Music',
+    sound: 'Sound effects',
+    help: 'How to Play',
+    pause: 'Pause',
+    paused: 'Paused',
+    resume: 'Resume',
+    play: 'Start Game',
+    back: 'Back to Menu',
+    again: 'Play Again',
+    tagline: 'Catch gifts, dodge coal!',
+    mouse: 'Move the mouse or use',
+    touch: 'Drag left or right to move',
+    score: 'Score',
+    result: 'Your Score',
+    record: 'New Record!',
+    over: 'Merry Christmas!',
+    lives: n => (n === 1 ? '1 life left' : n + ' lives left'),
+    heart: 'life',
+    guide: 'Move the stocking to catch gifts.',
+    gift: 'Gift',
+    cane: 'Candy cane',
+    gold: 'Gold gift',
+    coal: 'Coal',
+    grow: 'Each gift or candy cane makes your stocking bigger.',
+    lose: 'Miss one or catch coal and you lose a heart.',
+    end: 'The game ends when all three hearts are gone.',
+  },
+  ja: {
+    short: '日本語',
+    title: 'プレゼントキャッチ',
+    language: '言語',
+    board: 'プレゼントキャッチのゲーム画面',
+    best: 'ベスト',
+    controls: 'ゲーム操作',
+    music: '音楽',
+    sound: '効果音',
+    help: '遊び方',
+    pause: '一時停止',
+    paused: '一時停止中',
+    resume: 'つづける',
+    play: 'スタート',
+    back: 'タイトルに戻る',
+    again: 'もう一度',
+    tagline: 'プレゼントを取って石炭をよけよう！',
+    mouse: 'マウスかキーで移動',
+    touch: '左右にドラッグして移動',
+    score: 'スコア',
+    result: '今回のスコア',
+    record: '新記録！',
+    over: 'メリークリスマス！',
+    lives: n => '残りのハートは' + n + '個',
+    heart: 'ハート',
+    guide: '靴下を左右に動かしてキャッチ！',
+    gift: 'プレゼント',
+    cane: 'キャンディ',
+    gold: '金のギフト',
+    coal: '石炭',
+    grow: 'キャッチするたびに靴下が大きくなるよ。',
+    lose: '取り逃しや石炭のキャッチでハートが1つ減るよ。',
+    end: 'ハートが3つなくなったらゲーム終了！',
+  },
+  'zh-CN': {
+    short: '中文',
+    title: '接礼物',
+    language: '语言',
+    board: '接礼物游戏区',
+    best: '最高分',
+    controls: '游戏控制',
+    music: '背景音乐',
+    sound: '音效',
+    help: '怎么玩',
+    pause: '暂停游戏',
+    paused: '游戏暂停',
+    resume: '继续游戏',
+    play: '开始游戏',
+    back: '返回首页',
+    again: '再玩一次',
+    tagline: '接住礼物，躲开煤块！',
+    mouse: '移动鼠标或按',
+    touch: '左右拖动控制圣诞袜',
+    score: '得分',
+    result: '本局得分',
+    record: '新纪录！',
+    over: '圣诞快乐！',
+    lives: n => '剩余 ' + n + ' 次机会',
+    heart: '次机会',
+    guide: '左右移动圣诞袜，接住礼物！',
+    gift: '礼盒',
+    cane: '糖果拐杖',
+    gold: '金色礼盒',
+    coal: '煤块',
+    grow: '每接住一个礼盒或一根糖果，袜子就会变大一点。',
+    lose: '漏接礼物或糖果，或接到煤块，会扣一颗心。',
+    end: '三颗心用完，游戏结束。',
+  },
+};
+
+</script>
+<script>
+// src/game.js
+(() => {
+  'use strict';
+  const { clamp, rand, fit, path, oval, dot, glint, sparkle, sprite, layout, Round, Sound } = Snow;
+  const $ = id => document.getElementById(id);
+  const stage = $('stage'),
+    world = $('world'),
+    sound = new Sound();
+  const keys = new Set(),
+    particles = [],
+    labels = [];
+  const less = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let state = 'home',
+    round,
+    area,
+    ctx,
+    pointer = null,
+    clock = 0;
+  let hitTime = 0,
+    hurtTime = 0,
+    ending = 0,
+    record = false;
+
+  // 本地存储被禁用时，在当前页面中照常记录。
+  const prefix = 'snow-gifts.v1.';
+  function read(k) {
+    try {
+      return localStorage.getItem(prefix + k);
+    } catch (_) {
+      return null;
+    }
+  }
+  function write(k, v) {
+    try {
+      localStorage.setItem(prefix + k, String(v));
+    } catch (_) {}
+  }
+  let best = Math.max(0, parseInt(read('best'), 10) || 0);
+  $('best').textContent = best;
+  let text;
+  function setLanguage(code) {
+    const lang = Object.hasOwn(Snow.languages, code) ? code : 'en';
+    text = Snow.languages[lang];
+    document.documentElement.lang = lang;
+    document.title = text.title;
+    $('language').value = lang;
+    $('langShort').textContent = text.short;
+    document.querySelectorAll('[data-text]').forEach(node => {
+      node.textContent = text[node.dataset.text];
+    });
+    document.querySelectorAll('[data-label]').forEach(node => {
+      const label = text[node.dataset.label];
+      node.setAttribute('aria-label', label);
+      if (node.matches('button, select')) node.title = label;
+    });
+    $('hearts').setAttribute('aria-label', text.lives(Snow.settings.lives));
+    $('live').textContent = '';
+    Snow.logo($('logo'), lang);
+  }
+  $('language').onchange = event => {
+    setLanguage(event.target.value);
+    write('language', document.documentElement.lang);
+    event.target.blur();
+  };
+  for (const [id, key] of [
+    ['music', 'music'],
+    ['sound', 'fx'],
+  ]) {
+    const btn = $(id);
+    sound[key] = read(key) !== 'off';
+    const reflect = () => btn.setAttribute('aria-pressed', String(sound[key]));
+    reflect();
+    btn.onclick = () => {
+      sound.unlock();
+      sound[key] = !sound[key];
+      write(key, sound[key] ? 'on' : 'off');
+      reflect();
+      sound.sync(state === 'playing');
+      if (key === 'fx' && sound.fx) sound.play('red');
+    };
+  }
+
+  function resize() {
+    const w = stage.clientWidth,
+      h = stage.clientHeight;
+    if (!w || !h) return;
+    area = layout(w, h);
+    const ratio = clamp(Math.min(window.devicePixelRatio || 1, Math.sqrt(5200000 / (w * h))), 1, 2.5);
+    ctx = fit(world, w, h, ratio);
+    Snow.initScene($('land'), w, h, ratio);
+    if (round) {
+      const { left, right } = round.sock(area);
+      round.x = clamp(round.x, left, right);
+      round.target = clamp(round.target, left, right);
+    }
+    particles.length = labels.length = 0;
+    render();
+  }
+  function updateHud() {
+    $('score').textContent = round.score;
+    $('best').textContent = best;
+    $('hearts').setAttribute('aria-label', text.lives(round.lives));
+    [...$('hearts').children].forEach((heart, i) => heart.classList.toggle('lost', i >= round.lives));
+  }
+
+  const dialogs = {
+    help: ['help', 'play', 'play'],
+    paused: ['paused', 'resume', 'play'],
+    over: ['over', 'again', 'replay'],
+  };
+  function show(next) {
+    state = stage.dataset.state = next;
+    keys.clear();
+    pointer = null;
+    const isHome = state === 'home',
+      inPlay = state === 'playing',
+      dialog = dialogs[state];
+    $('hud').hidden = isHome || state === 'help' || state === 'over';
+    $('home').hidden = !isHome;
+    $('veil').hidden = !dialog;
+    stage.querySelector('header').inert = !!dialog;
+    const more = $('more');
+    more.title = inPlay ? text.pause : text.help;
+    more.setAttribute('aria-label', more.title);
+    more.querySelector('use').setAttribute('href', inPlay ? '#i-pause' : '#i-help');
+    if (dialog) {
+      const [title, caption, icon] = dialog;
+      $('heading').textContent = text[title];
+      $('rules').hidden = state !== 'help';
+      $('summary').hidden = state === 'help';
+      $('record').hidden = !(state === 'over' && record);
+      $('result').textContent = round?.score || 0;
+      $('resultBest').textContent = best;
+      $('action').querySelector('span').textContent = text[caption];
+      $('action')
+        .querySelector('use')
+        .setAttribute('href', '#i-' + icon);
+      $('action').focus({ preventScroll: true });
+    } else if (document.activeElement instanceof HTMLButtonElement) document.activeElement.blur();
+    sound.sync(inPlay, inPlay && !round.age);
+  }
+  function start() {
+    sound.unlock();
+    round = new Round(onHit);
+    record = false;
+    hitTime = hurtTime = ending = 0;
+    particles.length = labels.length = 0;
+    updateHud();
+    show('playing');
+  }
+  function pause() {
+    if (state === 'playing' && round.lives) show('paused');
+  }
+  function resume() {
+    sound.unlock();
+    lastTick = performance.now();
+    show('playing');
+  }
+  function back() {
+    show('home');
+    particles.length = labels.length = 0;
+    round = null;
+  }
+  $('play').onclick = start;
+  $('more').onclick = () => {
+    if (state === 'home') show('help');
+    else pause();
+  };
+  $('action').onclick = () => (state === 'paused' ? resume() : start());
+  $('back').onclick = back;
+
+  // Pointer Events 同时处理触控笔、鼠标悬停和单指拖动。触屏按下后捕获指针。
+  function aim(e) {
+    if (state !== 'playing' || !round.lives) return;
+    const { left, right } = round.sock(area);
+    round.target = clamp(e.clientX / area.w, left, right);
+  }
+  stage.addEventListener('pointerdown', e => {
+    if (state !== 'playing' || !e.isPrimary || e.target.closest('button')) return;
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    pointer = e.pointerId;
+    stage.setPointerCapture(pointer);
+    aim(e);
+  });
+  stage.addEventListener('pointermove', e => {
+    if (pointer === e.pointerId || (e.pointerType === 'mouse' && !e.target.closest('button'))) aim(e);
+  });
+  for (const event of ['pointerup', 'pointercancel', 'lostpointercapture']) {
+    stage.addEventListener(event, e => {
+      if (e.pointerId === pointer) {
+        if (event === 'pointerup') aim(e);
+        pointer = null;
+      }
+    });
+  }
+  const controls = ['KeyA', 'KeyD', 'ArrowLeft', 'ArrowRight'];
+  window.addEventListener('keydown', e => {
+    if (e.metaKey || e.altKey || e.ctrlKey || e.target === $('language')) return;
+    if (controls.includes(e.code)) {
+      if (state === 'playing') {
+        e.preventDefault();
+        keys.add(e.code);
+      }
+      return;
+    }
+    if (e.repeat) return;
+    if (e.code === 'Escape' || e.code === 'KeyP') {
+      if (state === 'paused') resume();
+      else if (state === 'help') back();
+      else pause();
+    } else if (e.code === 'Space' || e.code === 'Enter') {
+      if (e.target.closest('button')) return;
+      e.preventDefault();
+      if (state === 'playing') pause();
+      else if (state === 'paused') resume();
+      else start();
+    }
+  });
+  window.addEventListener('keyup', e => keys.delete(e.code));
+  function leave() {
+    keys.clear();
+    pointer = null;
+    pause();
+  }
+  window.addEventListener('blur', leave);
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) leave();
+    else lastTick = performance.now();
+  });
+  window.addEventListener('resize', resize);
+  if (window.visualViewport)
+    window.visualViewport.addEventListener('resize', () => {
+      if (stage.clientHeight !== area.h || stage.clientWidth !== area.w) resize();
+    });
+  for (const type of ['touchmove', 'gesturestart', 'gesturechange', 'gestureend', 'contextmenu'])
+    stage.addEventListener(type, e => e.preventDefault(), { passive: false });
+
+  function burst(x, y, kind) {
+    const size = area.size,
+      gold = kind === 'gold';
+    const colors =
+      kind === 'snow'
+        ? ['#fff', '#bceaff']
+        : kind === 'coal'
+          ? ['#393955', '#ff794f', '#907987']
+          : ['#ffffed', '#ffe16c', '#ffbd23', '#fff', '#ffaf69'];
+    const count = less ? 4 : gold ? 25 : 14;
+    for (let i = 0; i < count; i++)
+      particles.push({
+        x,
+        y,
+        vx: rand(-1.9, 1.9) * size,
+        vy: rand(-3.8, -0.9) * size,
+        t: 0,
+        life: rand(0.32, 0.73),
+        r: rand(0.036, 0.14) * size * (gold ? 1.35 : 1),
+        color: colors[i % colors.length],
+        spark: kind !== 'snow' && i % 3 !== 0,
+      });
+  }
+  function onHit(item, caught, value) {
+    const { w, floor, size } = area;
+    const x = w * item.x,
+      y = caught ? round.sock(area).lip : floor;
+    burst(x, y, caught ? item.type : 'snow');
+    if (!value) return;
+    const ok = value > 0;
+    if (ok) {
+      hitTime = 0.32;
+      if (round.score > best) {
+        record = true;
+        best = round.score;
+        write('best', best);
+      }
+    } else hurtTime = 0.52;
+    labels.push({ x: clamp(x, size * 0.85, w - size * 0.85), y: y - size * 0.54, t: 0, value });
+    sound.play(ok || caught ? item.type : 'miss');
+    $('live').textContent = text.score + ' ' + round.score + ', ' + text.lives(round.lives);
+    updateHud();
+    if (!round.lives) {
+      ending = 0.42;
+      sound.sync(false);
+      sound.play('over');
+    }
+  }
+  function drawEffects() {
+    const c = ctx,
+      { size } = area;
+    for (const p of particles) {
+      c.globalAlpha = 1 - p.t / p.life;
+      if (p.spark) glint(c, p.x, p.y, p.r, p.color, p.t * 5);
+      else dot(c, p.x, p.y, p.r * 0.57, p.color);
+    }
+    for (const { x, y, t, value } of labels) {
+      const r = clamp(size * 0.57, 22, 62),
+        msg = value > 0 ? '+' + value : '−1 ♥';
+      c.globalAlpha = clamp((0.94 - t) * 2.4, 0, 1);
+      c.font = '900 ' + r + 'px "Avenir Next",system-ui,sans-serif';
+      c.lineWidth = r * 0.21;
+      c.textAlign = 'center';
+      c.textBaseline = 'middle';
+      c.strokeStyle = value < 0 ? '#882237' : '#733a29';
+      c.fillStyle = value < 0 ? '#ffe0df' : value === 5 ? '#ffe340' : '#fffabd';
+      const py = y - size * (1 - Math.exp(-2.4 * t)) * 1.83;
+      c.strokeText(msg, x, py);
+      c.fillText(msg, x, py);
+    }
+    c.globalAlpha = 1;
+  }
+  function drawSock(home, t) {
+    const c = ctx,
+      { w, floor } = area;
+    const { cuff, lip } = home ? area : round.sock(area);
+    const x = home ? w * 0.5 : w * round.x;
+    const bob = home && !less ? Math.sin(t * 2.7) * cuff * 0.029 : 0;
+    const bounce = home || less ? 0 : Math.sin((hitTime / 0.32) * Math.PI * 2) * 0.044;
+    const hurt = home ? 0 : hurtTime;
+    oval(c, x + cuff * 0.087, floor + cuff * 0.013, cuff * 0.7, cuff * 0.072, '#386db63d');
+    oval(c, x + cuff * 0.105, floor + cuff * 0.016, cuff * 0.51, cuff * 0.038, '#1954a03e');
+    c.save();
+    c.translate(x + (less ? 0 : Math.sin(hurt * 70) * hurt * cuff * 0.087), floor + bob);
+    c.scale(1 - bounce, 1 + bounce);
+    sprite(c, hurt > 0 ? 'sad' : 'sock', 0, lip - floor, cuff, home ? Math.sin(t * 1.86) * 0.041 : round.tilt);
+    c.restore();
+    if (home) {
+      // 左右提示箭头在开始后退场
+      for (const sign of [-1, 1]) {
+        const pulse = less ? 0 : Math.sin(3 * t);
+        c.save();
+        c.translate(x + sign * cuff * (1.06 + 0.042 * pulse), lip + cuff * 0.58);
+        c.scale((sign * cuff) / 100, cuff / 100);
+        for (let i = 0; i < 2; i++) {
+          c.globalAlpha = i === 0 ? 0.96 : 0.65;
+          const d = 'M0-10L10 0 0 10';
+          path(c, d, null, '#2b639f', 10);
+          path(c, d, null, '#f5feff', 6);
+          c.translate(14, 0);
+        }
+        c.restore();
+      }
+    }
+  }
+  function render() {
+    const { w, h, size, lip } = area;
+    const home = state === 'home' || state === 'help';
+    const t = less ? 0 : clock;
+    ctx.clearRect(0, 0, w, h);
+    Snow.weather(ctx, t);
+    if (home) Snow.decorations(ctx, t);
+    else
+      for (const item of round.items) {
+        const x = item.x * w,
+          y = item.p * lip - size * 0.47;
+        if (item.type === 'gold') sparkle(ctx, x, y, size, t);
+        // 轮廓阴影让物品经过明亮的屋顶时依然清晰。
+        ctx.shadowColor = '#06245670';
+        ctx.shadowBlur = 5;
+        ctx.shadowOffsetY = 3;
+        sprite(ctx, item.type, x, y, size, item.angle + 0.17 * Math.sin(round.age * 2.5 + item.phase));
+        ctx.shadowColor = 'transparent';
+      }
+    drawSock(home, t);
+    if (!home) drawEffects();
+  }
+
+  function step(dt) {
+    hitTime = Math.max(0, hitTime - dt);
+    hurtTime = Math.max(0, hurtTime - dt);
+    if (ending > 0) {
+      ending -= dt;
+      if (ending <= 0) show('over');
+    } else {
+      const left = keys.has('KeyA') || keys.has('ArrowLeft');
+      const right = keys.has('KeyD') || keys.has('ArrowRight');
+      round.step(dt, Number(right) - Number(left), area);
+    }
+    for (let i = particles.length - 1; i >= 0; i--) {
+      const p = particles[i];
+      p.t += dt;
+      p.vy += dt * area.size * 7;
+      p.x += dt * p.vx;
+      p.y += dt * p.vy;
+      if (p.t >= p.life) particles.splice(i, 1);
+    }
+    for (let i = labels.length - 1; i >= 0; i--) if ((labels[i].t += dt) >= 0.94) labels.splice(i, 1);
+  }
+  let lastTick = performance.now();
+  function frame(now) {
+    let dt = clamp((now - lastTick) / 1000, 0, 0.1);
+    lastTick = now;
+    clock += dt;
+    if (state === 'playing') {
+      sound.tick();
+      // 小步推进，避免低帧率时礼物一步越过袜口。
+      while (dt > 0 && state === 'playing') {
+        const slice = Math.min(dt, 1 / 100);
+        step(slice);
+        dt -= slice;
+      }
+    }
+    render();
+    requestAnimationFrame(frame);
+  }
+  Snow.drawIcons();
+  setLanguage(read('language'));
+  resize();
+  requestAnimationFrame(frame);
+})();
+
+</script>
+</body>
+</html>
